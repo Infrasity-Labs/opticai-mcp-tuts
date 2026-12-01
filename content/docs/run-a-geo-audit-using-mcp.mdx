@@ -1,0 +1,123 @@
+---
+title: "How to run a GEO audit using Optic MCP"
+description: Run a live audit on your site, a page or your docs, then reread the saved score and pick the three fixes that matter most.
+category: audit
+order: 1
+time: "10 min"
+tools:
+  - run_geo_audit
+  - get_geo_audit
+  - validate_geo_audit
+---
+
+A GEO audit checks whether AI engines can find, read and trust your pages. It scores a URL against a long checklist covering structured data, content quality, technical SEO and AEO readiness, and tells you which checks pass and which fail. It answers a simple question: what is on my own pages that stops engines from citing me?
+
+Claude can run an audit for you, read back the latest saved one, and help you decide what to fix first. This tutorial covers all three audit engines and how to turn a list of failed checks into a short, ranked fix list.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- You know the exact URL you want audited, such as `https://acme.dev` or `https://acme.dev/docs`.
+- You can wait up to a minute for a site or docs audit to finish.
+
+## Choose the right audit engine
+
+`run_geo_audit` has three engines, the same three tabs you see on the audit page in Optic.
+
+| Engine | What it audits | Use it for |
+| --- | --- | --- |
+| `domain` | The whole site: homepage plus sampled blog, docs, case study and other pages, about 15 pages, scored on about 50 checks | A full site health check |
+| `page` | Exactly one URL, scored on about 50 checks | One page you want reviewed |
+| `docs` | A sampled documentation section, scored on AI-readiness such as code blocks, SDK coverage, troubleshooting content and `llms.txt` | A docs or help site |
+
+You choose with the `audit_type` argument: `domain`, `page`, `docs` or `auto`. With `auto`, the default, a bare root domain becomes a domain audit, a path under `/docs`, `/documentation`, `/help`, `/api-reference` or `/developers` becomes a docs audit, and any other path becomes a page audit.
+
+Name the engine in your request. If you paste a URL and ask for "an audit" without saying which kind, Claude is instructed to ask you to confirm rather than guess.
+
+<TryAsking items={['Which of the three audit types should I use for acme.dev/docs?']} />
+
+## Run a live audit
+
+This is a live call. `run_geo_audit` fetches and scores the pages fresh instead of reading a cache, so it takes longer: domain and docs audits can take 20 to 60 seconds, and page audits are faster. Ask for one engine at a time.
+
+<Chat>
+<Ask>Run a domain GEO audit on https://acme.dev</Ask>
+<Reply tools={['run_geo_audit']}>
+
+I ran a live `domain` audit on `https://acme.dev`. It crawled the homepage and a sample of blog, docs and case study pages.
+
+Acme Cloud scored **68 out of 100**, passing 33 of 50 checks. The 17 failed checks fall mostly into structured data and AEO readiness. I will go through the biggest ones below.
+
+</Reply>
+</Chat>
+
+To compare against a competitor, add a second site. `compare_url` works only with the `domain` engine and returns a per-criterion comparison.
+
+<Chat>
+<Ask>Run a domain audit on acme.dev and compare it with gatewayhq.com</Ask>
+<Reply tools={['run_geo_audit']}>
+
+Both audits finished. Acme Cloud scored 68 and `gatewayhq.com` scored 74. The gap comes from structured data and FAQ content, where `gatewayhq.com` passes checks that `acme.dev` fails.
+
+</Reply>
+</Chat>
+
+<Callout type="info" title="Live runs can fail">
+If the audit times out or the audit service is unavailable, Claude reports the error instead of an empty score. Wait a minute and ask again. Page audits time out after about 45 seconds, and domain and docs audits after about 90 seconds.
+</Callout>
+
+## Read the latest saved audit
+
+Once an audit exists, you do not need to run it again to look at it. `get_geo_audit` returns the most recent saved result for a URL, and `validate_geo_audit` returns the same result cut down to the fields you usually want: `score`, `passed`, `total`, `checks` and `created_at`. Both only read, and both need the URL you audited. If no audit has been saved for that URL, they say so. Run one first.
+
+<Chat>
+<Ask>Show me the latest audit score and checks for https://acme.dev</Ask>
+<Reply tools={['validate_geo_audit']}>
+
+The latest saved audit for `https://acme.dev` is from 3 days ago.
+
+<Stats items={[{ label: 'Score', value: '68 / 100' }, { label: 'Passed', value: '33 of 50' }]} />
+
+Failed checks:
+
+| Check | Result | Area |
+| --- | --- | --- |
+| FAQ schema on key pages | Fail | Structured data |
+| Article schema on blog posts | Fail | Structured data |
+| `llms.txt` present | Fail | AEO readiness |
+| Author and date on posts | Fail | Content quality |
+| Canonical tags on all sampled pages | Pass | Technical SEO |
+
+</Reply>
+</Chat>
+
+Use `get_geo_audit` when you want everything stored for the audit, not only the summary. Use `validate_geo_audit` when you want a quick pass/fail view. Ask Claude to check the saved date: if you shipped fixes since then, run a new audit.
+
+## Pick the three fixes with the most impact
+
+A failed check is not equally costly. Ask Claude to rank the failures for you.
+
+<Chat>
+<Ask>From that audit, which 3 failed checks should we fix first, and why?</Ask>
+<Reply tools={['validate_geo_audit']}>
+
+I would fix these three first:
+
+1. **Add FAQ schema to key pages.** It fails on most sampled pages and gives engines clean question and answer pairs to quote. One template change covers many pages.
+2. **Publish an `llms.txt` file.** It is a single file, takes minutes, and tells AI crawlers what to read.
+3. **Add authors and dates to blog posts.** It fails on every post, and engines weigh recent, attributed content.
+
+Article schema is worth doing next, but it is a larger change.
+
+</Reply>
+</Chat>
+
+Rank failures with three questions:
+
+- **Reach.** Does one fix change many pages, such as a template or a site-wide file? These come first.
+- **Effort.** Can you do it this week? Quick wins build momentum.
+- **Fit.** Does it relate to a prompt where you are losing? Ask Claude to tie a failed check to a weak prompt cluster.
+
+Pick the three, assign owners, then run the same audit again after the changes ship. Compare the new score with the saved one to confirm the checks flipped from fail to pass. To plan the content work that follows, continue with the next tutorials below.
+
+<Related slugs={['turn-recommendations-into-a-content-backlog-using-mcp', 'track-ai-overviews-for-your-pages-using-mcp']} />

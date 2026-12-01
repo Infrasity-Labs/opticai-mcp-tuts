@@ -1,0 +1,505 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@source '../../node_modules/fumadocs-ui/dist/**/*.js';
+
+/* ------------------------------------------------------------------ */
+/*  Tokens: same neutral + Optic blue system as the Optic docs.        */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #171717;
+  --color-fd-muted: #f7f7f7;
+  --color-fd-muted-foreground: #666666;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #171717;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #171717;
+  --color-fd-border: #ebebeb;
+  --color-fd-primary: #2f55e4;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #f4f4f5;
+  --color-fd-secondary-foreground: #171717;
+  --color-fd-accent: #f4f4f5;
+  --color-fd-accent-foreground: #171717;
+  --color-fd-ring: #2f55e4;
+
+  --logo-bg: #0c1222;
+  --logo-stroke: #ffffff;
+  --hover: #f5f5f5;
+  --code-bg: #fafafa;
+
+  --color-fd-success: #11845b;
+  --color-fd-warning: #b45309;
+  --ot-write: #b45309;
+  --ot-live: #2f55e4;
+  --ot-read: #11845b;
+  --ot-surface: #fafafa;
+  --ot-chat-bg: #f6f7f9;
+}
+
+.dark {
+  --color-fd-background: #0a0a0a;
+  --color-fd-foreground: #ededed;
+  --color-fd-muted: #111111;
+  --color-fd-muted-foreground: #a1a1a1;
+  --color-fd-popover: #111111;
+  --color-fd-popover-foreground: #ededed;
+  --color-fd-card: #0e0e0e;
+  --color-fd-card-foreground: #ededed;
+  --color-fd-border: #232323;
+  --color-fd-primary: #86a0ff;
+  --color-fd-primary-foreground: #0a0a0a;
+  --color-fd-secondary: #1a1a1a;
+  --color-fd-secondary-foreground: #ededed;
+  --color-fd-accent: #1a1a1a;
+  --color-fd-accent-foreground: #ededed;
+  --color-fd-ring: #86a0ff;
+
+  --logo-bg: #151a2c;
+  --hover: #161616;
+  --code-bg: #0e0e0e;
+
+  --color-fd-success: #3ecf8e;
+  --color-fd-warning: #f5a524;
+  --ot-write: #f5a524;
+  --ot-live: #86a0ff;
+  --ot-read: #3ecf8e;
+  --ot-surface: #0e0e0e;
+  --ot-chat-bg: #0f1013;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+body { letter-spacing: -0.006em; background: var(--color-fd-background); }
+::selection { background: color-mix(in srgb, var(--color-fd-primary) 28%, transparent); }
+:focus-visible { outline: 2px solid var(--color-fd-ring); outline-offset: 2px; border-radius: 6px; }
+
+.ot-wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding-inline: 1.25rem; }
+
+/* ------------------------------------------------------------------ */
+/*  Header                                                             */
+/* ------------------------------------------------------------------ */
+.ot-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--color-fd-background) 82%, transparent);
+  backdrop-filter: saturate(1.6) blur(12px);
+  border-bottom: 1px solid var(--color-fd-border);
+}
+.ot-header-inner {
+  display: flex;
+  height: 56px;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.ot-brand { display: flex; align-items: center; gap: 0.6rem; font-size: 15px; text-decoration: none; color: var(--color-fd-foreground); }
+.ot-navlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--color-fd-muted-foreground);
+  text-decoration: none;
+}
+.ot-navlink:hover { background: var(--hover); color: var(--color-fd-foreground); }
+
+/* ------------------------------------------------------------------ */
+/*  Hub                                                                */
+/* ------------------------------------------------------------------ */
+:root {
+  --ot-band: #ebebed;
+  --ot-thumb-bg: #f4f4f6;
+  --ot-thumb-dot: rgba(23, 23, 23, 0.09);
+  --ot-pill: #f1f1f3;
+  --ot-pill-hover: #e8e8eb;
+  --ot-ink: #14172b;
+}
+.dark {
+  --ot-band: #121214;
+  --ot-thumb-bg: #131316;
+  --ot-thumb-dot: rgba(255, 255, 255, 0.07);
+  --ot-pill: #1a1a1d;
+  --ot-pill-hover: #232327;
+  --ot-ink: #f2f3fa;
+}
+
+/* grain on the hero band, same trick the Content Hub tutorials use */
+.ot-hero {
+  position: relative;
+  background: var(--ot-band);
+  border-bottom: 1px solid var(--color-fd-border);
+}
+.ot-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark .ot-hero::before { opacity: 0.25; }
+.ot-hero-inner { position: relative; max-width: 50rem; margin: 0 auto; padding: 5.5rem 1.25rem 4.5rem; text-align: center; }
+.ot-hero-title {
+  font-size: clamp(2.25rem, 5.4vw, 3.5rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+  color: var(--ot-ink);
+  text-wrap: balance;
+}
+.ot-hero-sub { margin: 1.4rem auto 0; max-width: 38rem; font-size: 1.0625rem; line-height: 1.65; color: var(--color-fd-muted-foreground); text-wrap: balance; }
+.ot-search {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 34rem;
+  margin: 2.25rem auto 0;
+  padding: 0 1.1rem;
+  height: 52px;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 14px;
+  background: var(--color-fd-background);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  text-align: left;
+}
+.ot-search:focus-within { border-color: var(--color-fd-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-fd-primary) 14%, transparent); }
+.ot-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 0.9375rem; color: var(--color-fd-foreground); }
+.ot-search input::placeholder { color: var(--color-fd-muted-foreground); }
+
+.ot-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; padding-block: 2.5rem 0.5rem; }
+.ot-filter {
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  background: var(--ot-pill);
+  font-size: 0.875rem;
+  font-weight: 560;
+  color: var(--color-fd-foreground);
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+}
+.ot-filter:hover { background: var(--ot-pill-hover); }
+.ot-filter[data-active='true'] { background: var(--ot-ink); color: var(--color-fd-background); }
+
+.ot-grid { display: grid; gap: 2.5rem 1.75rem; margin-top: 2rem; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+
+.ot-card { display: block; text-decoration: none; color: inherit; }
+.ot-card-meta { margin-top: 1rem; font-size: 0.8125rem; font-weight: 560; color: var(--color-fd-primary); }
+.ot-card-title { margin-top: 0.3rem; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; transition: color 0.12s; }
+.ot-card:hover .ot-card-title { color: var(--color-fd-primary); }
+
+/* thumbnail: dotted frame with a cropped Claude Desktop window taken from the tutorial's first exchange */
+.ot-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 18px;
+  background-color: var(--ot-thumb-bg);
+  background-image: radial-gradient(var(--ot-thumb-dot) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.ot-card:hover .ot-thumb { border-color: color-mix(in srgb, var(--color-fd-primary) 40%, var(--color-fd-border)); transform: translateY(-2px); }
+.ot-thumb-win {
+  position: absolute;
+  inset: 11% -5% -12% 7%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem 2.2rem 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  background: #161616;
+  box-shadow: 0 18px 40px -20px rgba(15, 20, 50, 0.45);
+}
+.ot-thumb-ask {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: #262626;
+  color: #ececec;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ot-thumb-tool { margin-top: 0.3rem; font-size: 0.6875rem; color: #9b9b9b; }
+.ot-thumb-reply {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #ececec;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tool chips                                                         */
+/* ------------------------------------------------------------------ */
+.ot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.18rem 0.55rem 0.18rem 0.5rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 999px;
+  background: var(--color-fd-background);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ot-chip code { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; background: none; border: 0; padding: 0; color: var(--color-fd-foreground); overflow: hidden; text-overflow: ellipsis; }
+.ot-chip-access { color: var(--color-fd-muted-foreground); font-weight: 500; padding-left: 0.4rem; border-left: 1px solid var(--color-fd-border); }
+.ot-dot { width: 6px; height: 6px; border-radius: 999px; flex: none; background: var(--ot-read); }
+.ot-dot[data-access='live'] { background: var(--ot-live); }
+.ot-dot[data-access='write'] { background: var(--ot-write); }
+
+/* ------------------------------------------------------------------ */
+/*  Article                                                            */
+/* ------------------------------------------------------------------ */
+.ot-article-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; padding-block: 2.25rem 6rem; }
+@media (min-width: 1024px) {
+  .ot-article-layout { grid-template-columns: minmax(0, 46rem) 15rem; justify-content: center; }
+}
+.ot-aside { display: none; }
+@media (min-width: 1024px) { .ot-aside { display: block; } }
+.ot-toc { position: sticky; top: 5.5rem; font-size: 0.8125rem; }
+.ot-toc-title { margin-bottom: 0.6rem; font-size: 0.8125rem; font-weight: 600; }
+.ot-toc a { padding-block: 0.3rem; line-height: 1.4; }
+
+.ot-crumbs { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; color: var(--color-fd-muted-foreground); }
+.ot-crumbs a { text-decoration: none; }
+.ot-crumbs a:hover { color: var(--color-fd-foreground); }
+.ot-title { margin-top: 1.25rem; font-size: clamp(1.875rem, 3.4vw, 2.5rem); font-weight: 650; line-height: 1.12; letter-spacing: -0.04em; text-wrap: balance; }
+.ot-lede { margin-top: 1rem; font-size: 1.125rem; line-height: 1.6; color: var(--color-fd-muted-foreground); text-wrap: pretty; }
+.ot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin-top: 1.5rem;
+  padding: 0.8rem 0;
+  border-block: 1px solid var(--color-fd-border);
+  font-size: 0.8125rem;
+  color: var(--color-fd-muted-foreground);
+}
+.ot-meta-sep { width: 1px; height: 14px; background: var(--color-fd-border); }
+.ot-meta-label { font-weight: 500; }
+
+/* prose */
+.ot-body { margin-top: 2rem; font-size: 1rem; line-height: 1.72; }
+.ot-body { counter-reset: ot-h2; }
+.ot-body :where(h2):not(:where(.not-prose *)) {
+  counter-increment: ot-h2;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 3rem;
+  font-size: 1.5rem;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  scroll-margin-top: 5rem;
+}
+.ot-body :where(h2):not(:where(.not-prose *))::before {
+  content: counter(ot-h2, decimal-leading-zero);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-fd-primary);
+  background: color-mix(in srgb, var(--color-fd-primary) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-fd-primary) 22%, transparent);
+}
+.ot-body :where(h3):not(:where(.not-prose *)) { margin-top: 2rem; font-size: 1.1875rem; font-weight: 620; letter-spacing: -0.02em; scroll-margin-top: 5rem; }
+.ot-body :where(p, ul, ol):not(:where(.not-prose *)) { margin-block: 1rem; }
+.ot-body :where(li):not(:where(.not-prose *)) { margin-block: 0.35rem; }
+.ot-body :where(a:not([data-card])):not(:where(.not-prose *)) {
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-fd-foreground) 30%, transparent);
+  text-underline-offset: 3px;
+}
+.ot-body :where(a:not([data-card])):not(:where(.not-prose *)):hover { color: var(--color-fd-primary); text-decoration-color: currentColor; }
+.ot-body :where(:not(pre) > code):not(:where(.not-prose *)) {
+  font-size: 0.85em;
+  padding: 0.1em 0.3em;
+  border-radius: 5px;
+  background: var(--color-fd-secondary);
+  border: 0;
+  font-weight: 500;
+}
+.ot-body :where(:not(pre) > code):not(:where(.not-prose *))::before,
+.ot-body :where(:not(pre) > code):not(:where(.not-prose *))::after { content: none; }
+figure.shiki { border-radius: 10px; border: 1px solid var(--color-fd-border); background: var(--code-bg); box-shadow: none; }
+.ot-body :where(table):not(:where(.not-prose *)) { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.ot-body :where(thead th):not(:where(.not-prose *)) { padding: 0.55rem 0.9rem 0.55rem 0; text-align: left; font-size: 0.8125rem; font-weight: 600; background: none; border: 0; border-bottom: 1px solid var(--color-fd-border); }
+.ot-body :where(tbody td):not(:where(.not-prose *)) { padding: 0.65rem 0.9rem 0.65rem 0; border: 0; border-bottom: 1px solid var(--color-fd-border); vertical-align: top; }
+.ot-body :where(td:first-child):not(:where(.not-prose *)) { font-weight: 500; }
+.ot-body [role='note'] { border-radius: 10px; box-shadow: none; }
+
+/* cards inside MDX */
+[data-card]:has(> h3) {
+  border-radius: 10px;
+  border: 1px solid var(--color-fd-border);
+  background: var(--color-fd-card);
+  box-shadow: none;
+  padding: 1rem;
+}
+a[data-card]:has(> h3):hover { background: var(--hover); }
+
+/* next-tutorial footer */
+.ot-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3.5rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.ot-next:hover { border-color: var(--color-fd-primary); background: color-mix(in srgb, var(--color-fd-primary) 4%, transparent); }
+.ot-next small { display: block; font-size: 0.75rem; color: var(--color-fd-muted-foreground); }
+.ot-next strong { display: block; margin-top: 0.2rem; font-size: 1.0625rem; font-weight: 620; letter-spacing: -0.02em; }
+
+.ot-related { margin-top: 3.5rem; }
+.ot-related-title { margin-top: 0; font-size: 1.125rem; font-weight: 620; letter-spacing: -0.02em; margin-bottom: 1rem; }
+.ot-related-grid { display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+
+/* ------------------------------------------------------------------ */
+/*  Claude Desktop conversation (always dark, like the screenshots     */
+/*  in the Content Hub tutorials)                                      */
+/* ------------------------------------------------------------------ */
+.ot-chat {
+  --c-bg: #161616;
+  --c-fg: #ececec;
+  --c-muted: #9b9b9b;
+  --c-bubble: #262626;
+  --c-border: #333333;
+  --c-code: #2a2a2a;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+.ot-chat-head { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.1rem; color: var(--c-muted); }
+.ot-chat-title { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--c-fg); }
+.ot-chat-body { display: flex; flex-direction: column; gap: 1.6rem; padding: 0.5rem clamp(1rem, 4vw, 2.5rem) 2rem; }
+.ot-chat-caption { margin-top: 0.7rem; text-align: center; font-size: 0.8125rem; color: var(--color-fd-muted-foreground); }
+
+.ot-ask { display: flex; justify-content: flex-end; }
+.ot-ask-bubble {
+  max-width: 82%;
+  padding: 0.8rem 1.1rem;
+  border-radius: 16px;
+  background: var(--c-bubble);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--c-fg);
+}
+.ot-ask-bubble > :first-child { margin-top: 0; }
+.ot-ask-bubble > :last-child { margin-bottom: 0; }
+.ot-ask-bubble p { margin: 0.3rem 0; }
+
+.ot-reply { font-family: var(--font-serif), Georgia, 'Times New Roman', serif; font-size: 1.0625rem; line-height: 1.6; }
+.ot-toolline { display: flex; align-items: center; gap: 0.3rem; margin: 0 0 0.45rem; font-family: var(--font-sans); font-size: 0.875rem; color: var(--c-muted); }
+.ot-reply-body { color: var(--c-fg); }
+.ot-reply-body > :first-child { margin-top: 0; }
+.ot-reply-body > :last-child { margin-bottom: 0; }
+.ot-reply-body :where(p, ul, ol) { margin-block: 0.75rem; }
+.ot-reply-body :where(li) { margin-block: 0.3rem; }
+.ot-reply-body :where(ul) { list-style: disc; padding-left: 1.4rem; }
+.ot-reply-body :where(ol) { list-style: decimal; padding-left: 1.4rem; }
+.ot-reply-body :where(li)::marker { color: var(--c-fg); }
+.ot-reply-body :where(strong, b) { font-weight: 650; color: #fff; }
+.ot-reply-body :where(h1, h2, h3, h4) { display: block; margin: 1.5rem 0 0.4rem; font-size: 1.5rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; color: #fff; }
+.ot-reply-body :where(h3, h4) { font-size: 1.25rem; }
+.ot-reply-body :where(h1, h2, h3, h4)::before { content: none; }
+.ot-reply-body :where(code) { padding: 0.1em 0.35em; border-radius: 5px; background: var(--c-code); border: 0; font-family: var(--font-mono); font-size: 0.8em; color: #e4e4e4; }
+.ot-reply-body :where(code)::before, .ot-reply-body :where(code)::after { content: none; }
+.ot-reply-body :where(a) { color: #8fb0ff; text-decoration: underline; text-underline-offset: 3px; }
+.ot-reply-body :where(table) {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 1rem;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+}
+.ot-reply-body :where(thead th) { padding: 0.65rem 0.9rem; background: #1d1d1d; font-weight: 400; text-align: left; white-space: nowrap; border: 0; border-bottom: 1px solid var(--c-border); color: var(--c-fg); }
+.ot-reply-body :where(tbody td) { padding: 0.65rem 0.9rem; border: 0; border-bottom: 1px solid var(--c-border); vertical-align: top; color: var(--c-fg); }
+.ot-reply-body :where(tbody tr:last-child td) { border-bottom: 0; }
+.ot-reply-body :where(td:first-child) { min-width: 9rem; }
+
+/* ------------------------------------------------------------------ */
+/*  Stats + try-asking                                                 */
+/* ------------------------------------------------------------------ */
+.ot-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin-block: 1.5rem; }
+.ot-stat { padding: 0.9rem 1rem; border: 1px solid var(--color-fd-border); border-radius: 12px; background: var(--color-fd-card); }
+.ot-stat dt { font-size: 0.75rem; font-weight: 500; color: var(--color-fd-muted-foreground); }
+.ot-stat dd { margin: 0.2rem 0 0; font-size: 1.625rem; font-weight: 650; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ot-stat p { margin: 0.15rem 0 0; font-size: 0.75rem; color: var(--color-fd-muted-foreground); }
+.ot-stat p[data-trend='up'] { color: var(--color-fd-success); }
+.ot-stat p[data-trend='down'] { color: #c2362b; }
+.dark .ot-stat p[data-trend='down'] { color: #ff6b61; }
+
+.ot-try { display: flex; flex-direction: column; gap: 0.5rem; margin-block: 1.25rem; padding: 0; list-style: none; }
+.ot-try li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 10px;
+  background: var(--color-fd-card);
+  font-size: 0.9rem;
+}
+.ot-try li::before { content: none; }
+.ot-try li span::before { content: '“'; color: var(--color-fd-muted-foreground); }
+.ot-try li span::after { content: '”'; color: var(--color-fd-muted-foreground); }
+.ot-try button { display: inline-flex; flex: none; padding: 0.4rem; border-radius: 7px; color: var(--color-fd-muted-foreground); cursor: pointer; }
+.ot-try button:hover { background: var(--hover); color: var(--color-fd-foreground); }

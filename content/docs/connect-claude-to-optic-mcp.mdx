@@ -1,0 +1,124 @@
+---
+title: Connect Claude to Optic Over MCP
+description: Add Optic to Claude Desktop, sign in once, and confirm Claude can read your GEO clusters.
+category: getting-started
+order: 1
+time: 5 min
+tools:
+  - list_geo_clusters
+---
+
+Optic's MCP server lets Claude read your AI visibility data and answer questions about it in a chat. You set it up once. Every other tutorial in this hub assumes this step is done.
+
+Before you start, confirm the following:
+
+- You have an Optic account with at least one GEO cluster.
+- You know your Optic URL, the address you open Optic at, such as `https://app.example.com`.
+- Node.js is installed on your computer. Claude Desktop uses it to reach Optic.
+
+## Add Optic to Claude Desktop
+
+<Steps>
+<Step>
+
+### Open the config file
+
+In Claude Desktop, go to **Settings → Developer → Edit Config**. Or open the file directly:
+
+| OS | Location |
+| --- | --- |
+| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Linux | `~/.config/Claude/claude_desktop_config.json` |
+
+</Step>
+<Step>
+
+### Add the Optic server
+
+Merge this into `mcpServers`, replacing the placeholder with your Optic URL:
+
+```json title="claude_desktop_config.json"
+{
+  "mcpServers": {
+    "optic": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://YOUR-OPTIC-URL/api/mcp"]
+    }
+  }
+}
+```
+
+The setup guide in **Settings → Integrations → AI Connections (MCP)** in Optic generates this block for you.
+
+</Step>
+<Step>
+
+### Fully quit and reopen Claude
+
+Quit from the menu bar or tray icon. Closing the window leaves the app running, and the new server is not loaded.
+
+</Step>
+<Step>
+
+### Sign in and allow
+
+The first time Claude uses Optic, your browser opens. Sign in to Optic if asked and click **Allow**. You only do this once per client.
+
+</Step>
+</Steps>
+
+<Callout type="info" title="Not using Claude Desktop?">
+Clients that support remote MCP servers with sign-in can connect straight to `https://YOUR-OPTIC-URL/api/mcp` as a `streamable-http` server. The exact config format varies by client.
+</Callout>
+
+## Check that the connection works
+
+Ask Claude for your clusters. This is the safest first call because it only reads data.
+
+<TryAsking items={['Which GEO clusters do I have in Optic?']} />
+
+<Chat>
+<Ask>Which GEO clusters do I have in Optic?</Ask>
+<Reply tools={['list_geo_clusters']}>
+
+You have 3 GEO clusters in Acme Cloud:
+
+| Cluster | Slug | Your domains | Competitors tracked |
+| --- | --- | --- | --- |
+| API Gateway | `api-gateway` | acme.dev | 4 |
+| Observability | `observability` | acme.dev | 5 |
+| Pricing & Plans | `pricing-plans` | acme.dev | 3 |
+
+</Reply>
+</Chat>
+
+`list_geo_clusters` returns each cluster's slug, name, target domains and competitor domains. Most other tools ask for a **cluster slug**, so this call is also how you learn the exact slugs to use.
+
+You can also confirm from Optic. Open **Settings → Integrations** and find **AI Connections (MCP)**. The status reads **Online**, and your app appears under **Connected apps**.
+
+## If something goes wrong
+
+<Accordions>
+<Accordion title="No tools appear in Claude">
+Make sure you fully quit and reopened Claude. If it still fails, delete the `.mcp-auth` folder in your home folder to force a fresh sign-in.
+</Accordion>
+<Accordion title="The AI Connections card says Disabled">
+MCP is not turned on for your workspace. Contact support.
+</Accordion>
+<Accordion title="Every request fails with an authorization error">
+Your sign-in expired or was revoked. Reconnect and click **Allow** again.
+</Accordion>
+<Accordion title="The browser says the site can't be reached after I click Allow">
+The page is trying to hand control back to Claude, which may already have closed. Close the tab. If tools still do not appear, check that a VPN or firewall is not blocking local connections.
+</Accordion>
+<Accordion title="Rate limit exceeded">
+Each connection has a per-minute and per-hour cap. Wait a minute and try again.
+</Accordion>
+</Accordions>
+
+## Revoke access
+
+In **Connected apps**, click **Revoke** next to an app and confirm. That app can no longer use Optic until you connect it again.
+
+<Related slugs={['read-your-geo-overview-using-mcp']} />

@@ -1,0 +1,116 @@
+---
+title: "How to read citation rate vs share of voice using Optic MCP"
+description: Pull the GEO dashboard into Claude and learn why a high citation rate can sit next to a low share of voice.
+category: visibility
+order: 2
+time: 8 min
+tools:
+  - get_geo_dashboard
+---
+
+Citation rate and share of voice both sound like "how visible are we in AI answers", but they measure different things. Citation rate counts answers. Share of voice counts citations. A cluster can score well on one and badly on the other, and each result calls for a different fix.
+
+`get_geo_dashboard` returns both numbers for every cluster, plus your rank on the citation leaderboard and a daily trend. This tutorial shows how to ask for it and how to read the gap between the two numbers.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic. See [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- At least one cluster has been scanned in the window you ask about. If no scans exist in the window, every cluster comes back with zeros and a note suggesting a longer window.
+
+## Ask for the dashboard
+
+The tool takes one setting that matters here: `days`, the window to look back over. It defaults to 30 and accepts 1 to 365. It has no cluster filter, so it always returns every cluster. To focus on one, ask Claude to pick it out of the result.
+
+<TryAsking items={['Show my GEO dashboard for the last 30 days.', 'Show my GEO dashboard for the last 90 days and focus on the api-gateway cluster.']} />
+
+<Chat>
+<Ask>Show my GEO dashboard for the last 30 days.</Ask>
+<Reply tools={['get_geo_dashboard']}>
+
+Here is Acme Cloud over the last 30 days. Across all clusters, 88 of 260 answers cited acme.dev, a 34% citation rate.
+
+| Cluster | Prompts | Citation rate | Cited / answers | Share of voice | SoV rank | Best rank | Avg rank |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| API Gateway | 24 | 45% | 54 / 120 | 11% | 3 | 1 | 2 |
+| Observability | 16 | 35% | 28 / 80 | 30% | 1 | 1 | 2 |
+| Pricing & Plans | 12 | 10% | 6 / 60 | 5% | 4 | 3 | 4 |
+
+</Reply>
+</Chat>
+
+Here is what each column means:
+
+- **Citation rate** is cited answers divided by answers checked. `cited` and `total` show the raw counts behind it.
+- **Share of voice** (`your_sov`) is your citations divided by all citations from everyone in the cluster.
+- **SoV rank** (`your_sov_rank`) is your place on the leaderboard of cited domains. It is empty if you have no citations.
+- **Best rank** and **Avg rank** describe your position inside an answer, where 1 is first. Lower is better.
+
+<Callout type="info" title="Read-only, and only as fresh as the last scan">
+`get_geo_dashboard` reads saved results. It does not trigger new scans, so a window with no scans returns zeros.
+</Callout>
+
+## Tell the two numbers apart
+
+Look at API Gateway. Acme is cited in 45% of answers, which is healthy. Yet its share of voice is 11%. Both are correct, because they count different things.
+
+<Stats items={[{ label: 'API Gateway citation rate', value: '45%', note: '54 of 120 answers cite acme.dev', trend: 'up' }, { label: 'API Gateway share of voice', value: '11%', note: 'rank 3 of the cited domains', trend: 'down' }]} />
+
+An answer can cite acme.dev once and still cite five other domains in the same breath. You are present in the answer, so citation rate counts it. But you hold one slot out of six, so your share of citations stays small. Ask Claude to show who holds the rest.
+
+<Chat>
+<Ask>Who is taking the share of voice in api-gateway?</Ask>
+<Reply tools={['get_geo_dashboard']}>
+
+In API Gateway, the leaderboard of the most cited domains looks like this:
+
+| Domain | Citations | Share of voice |
+| --- | --- | --- |
+| gatewayhq.com | 150 | 25% |
+| routekit.io | 96 | 16% |
+| acme.dev (you) | 66 | 11% |
+| apiforge.dev | 60 | 10% |
+| meshly.io | 42 | 7% |
+
+The tool returns the top six domains for each cluster, flagged when one of them is yours. gatewayhq.com is cited more than twice as often as you, even though you appear in nearly half of all answers.
+
+</Reply>
+</Chat>
+
+The pattern to watch for is a **high citation rate with a low share of voice**. It means engines already know you and include you, but you are one of many sources and rivals are cited more often. Showing up is not the problem. Winning more of the citations is. Compare the opposite case: Observability has a 35% citation rate and a 30% share of voice, so when you are cited, you tend to dominate.
+
+The reverse also matters. A low citation rate with a low share of voice, like Pricing & Plans at 10% and 5%, means you are mostly absent.
+
+## Read the daily trend
+
+Each cluster includes a `trend` list with one entry per scanned day. Each entry has the `date`, that day's `citation_rate` and `evals`, the number of answers checked that day. Only the 14 most recent scanned days are returned, however large `days` is.
+
+<Chat>
+<Ask>Show the recent daily trend for api-gateway.</Ask>
+<Reply tools={['get_geo_dashboard']}>
+
+The last five scanned days for API Gateway:
+
+| Date | Citation rate | Answers checked |
+| --- | --- | --- |
+| Nov 24 | 40% | 10 |
+| Nov 25 | 42% | 12 |
+| Nov 27 | 46% | 13 |
+| Nov 28 | 48% | 12 |
+| Nov 30 | 50% | 14 |
+
+Citation rate has risen 10 points over this stretch. Days with few answers checked swing more, so weigh the Nov 24 and Nov 25 points less than the later ones.
+
+</Reply>
+</Chat>
+
+Days with no scan have no entry, so gaps in the dates are normal. Treat days with only a handful of answers as noisy.
+
+## Decide what to do next
+
+- **High citation rate, low share of voice** (API Gateway): you are in the conversation but outnumbered. Find the prompts where rivals are cited and you are not, then study what they publish.
+- **Low on both** (Pricing & Plans): you are absent. Check the individual prompts for gaps in your content.
+- **Both healthy** (Observability): protect it. Keep scanning and watch the trend for drops.
+
+Start with API Gateway. Ask Claude for the weakest prompts in that cluster, as shown in [Find weak prompts in a cluster using Optic MCP](/find-weak-prompts-in-a-cluster-using-mcp), and see which engines are driving the gap in [Which AI engines cite you](/which-ai-engines-cite-you-using-mcp).
+
+<Related slugs={['find-weak-prompts-in-a-cluster-using-mcp', 'which-ai-engines-cite-you-using-mcp']} />

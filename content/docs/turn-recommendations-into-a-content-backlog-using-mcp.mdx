@@ -1,0 +1,135 @@
+---
+title: "How to turn recommendations into a content backlog Using Optic MCP"
+description: Read Optic's prioritized content-gap recommendations through Claude and turn them into a grouped, ordered list of working titles.
+category: audit
+order: 2
+time: "8 min"
+tools:
+  - list_geo_recommendations
+---
+
+Optic scores every tracked prompt for how worthwhile it is to write new content for it. The result is a ranked list of content gaps, each with a priority score, a suggested title and the competitor that currently wins the answer. Through Claude you can pull that list and reshape it into something your content team can work from.
+
+This tutorial only reads recommendations. It does not create tasks, sprints or drafts in Optic. The backlog you build here lives in the Claude conversation, and you copy it into whatever tracker your team uses.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- Your clusters have run recently. Recommendations are computed from your latest run data, so an empty list usually means nothing has been scored yet. See [Run a GEO Audit Using Optic MCP](/run-a-geo-audit-using-mcp).
+- You know which cluster you care about, if any. Claude can filter the list by cluster for you.
+
+## Pull the top recommendations
+
+Ask for the list. `list_geo_recommendations` takes one optional argument, `limit`, between 1 and 200 and defaulting to 50. Rows come back sorted by priority score, highest first.
+
+<TryAsking items={['List my top 6 content-gap recommendations from Optic.']} />
+
+<Chat>
+<Ask>List my top 6 content-gap recommendations from Optic.</Ask>
+<Reply tools={['list_geo_recommendations']}>
+
+Optic returned 6 recommendations for Acme Cloud, highest priority first:
+
+| Priority | Cluster | Prompt | Suggested title | Top competitor |
+| --- | --- | --- | --- | --- |
+| 84 | `api-gateway` | best API gateway for startups | The best API gateway for startups in 2026 | `gatewayhq.com` (rank 1) |
+| 78 | `api-gateway` | API gateway vs service mesh | API gateway vs service mesh: when to use each | `routekit.io` (rank 1) |
+| 71 | `observability` | how to monitor API latency | How to monitor API latency in production | `meshly.io` (rank 1) |
+| 63 | `pricing-plans` | API platform pricing comparison | API platform pricing compared: 5 tools | `apiforge.dev` (rank 2) |
+| 52 | `observability` | best API logging tools | Best API logging tools for small teams | `meshly.io` (rank 1) |
+| 35 | `pricing-plans` | free API gateway tier | Which API gateways have a free tier | `gatewayhq.com` (rank 3) |
+
+</Reply>
+</Chat>
+
+Each row carries the cluster slug, the prompt text, a `priority_score`, a `suggested_title`, a `top_competitor` with its `top_competitor_rank`, and the date it was computed.
+
+## Read a recommendation
+
+The priority score is the number to sort by. Optic's dashboard maps it to three bands when you add a gap to a sprint: 70 and above is high, 40 to 69 is medium and below 40 is low. In the sample above, three gaps are high, two are medium and one is low.
+
+Behind the score are component scores that explain why a gap ranks where it does. Ask Claude to show them for a single row.
+
+<Chat>
+<Ask>For "best API gateway for startups", show me the scores behind the priority.</Ask>
+<Reply tools={['list_geo_recommendations']}>
+
+Here is the breakdown for that prompt in `api-gateway`:
+
+| Field | Value |
+| --- | --- |
+| Priority score | 84 |
+| Competitor weakness | 70 |
+| Model consensus | 80 |
+| Content exists | 20 |
+| Trend | 65 |
+| Search volume (MSV) | 55 |
+| Content match | No matching page found |
+
+A low content-exists score with a high priority means you have little or nothing that answers this prompt, so a new page is the right fix. A matching page with a high priority suggests improving the existing page instead.
+
+</Reply>
+</Chat>
+
+The row also includes `content_match_url` and `content_match_status` when Optic found a page of yours that already targets the prompt. Check those before you commission anything new.
+
+<Callout type="info" title="Scores refresh with Optic's recomputation">
+The list reflects the last time Optic computed gap scores, not a live check. Each row's computed date tells you how fresh it is. If it looks old, run an audit first.
+</Callout>
+
+## Group by cluster and order by priority
+
+The raw list mixes clusters. A backlog is easier to plan when it is grouped by theme and ordered by impact. Claude can do this from the data it already has.
+
+<Chat>
+<Ask>Group those 6 recommendations by cluster. Within each cluster, order by priority score and note the high, medium or low band.</Ask>
+<Reply tools={['list_geo_recommendations']}>
+
+**API Gateway** (`api-gateway`)
+
+1. best API gateway for startups: 84, high
+2. API gateway vs service mesh: 78, high
+
+**Observability** (`observability`)
+
+1. how to monitor API latency: 71, high
+2. best API logging tools: 52, medium
+
+**Pricing & Plans** (`pricing-plans`)
+
+1. API platform pricing comparison: 63, medium
+2. free API gateway tier: 35, low
+
+API Gateway holds the two highest scores, so it is the strongest candidate for the next batch.
+
+</Reply>
+</Chat>
+
+To find the weakest prompts inside one cluster before you decide how much to commission, see [Find Weak Prompts in a Cluster Using Optic MCP](/find-weak-prompts-in-a-cluster-using-mcp).
+
+## Draft working titles
+
+Optic's `suggested_title` is a starting point. Ask Claude to turn the grouped list into a backlog you can paste into a tracker.
+
+<Chat>
+<Ask>Turn the high-priority items into a backlog. For each one give a working title, the target prompt and the competitor we need to beat.</Ask>
+<Reply tools={['list_geo_recommendations']}>
+
+Here is a backlog of the 3 high-priority gaps:
+
+| # | Working title | Target prompt | Beat |
+| --- | --- | --- | --- |
+| 1 | The best API gateway for startups in 2026 | best API gateway for startups | `gatewayhq.com` |
+| 2 | API gateway vs service mesh: when to use each | API gateway vs service mesh | `routekit.io` |
+| 3 | How to monitor API latency in production | how to monitor API latency | `meshly.io` |
+
+I used Optic's suggested titles as given. I did not create these items in Optic, so copy them into your own tracker.
+
+</Reply>
+</Chat>
+
+Claude only restructures what Optic returned. It does not write the articles, and nothing is saved back to Optic.
+
+Pick the top item in your own list, check for an existing matching page, and hand it to a writer with the target prompt and the competitor to beat. Then rerun the audit after publishing to see whether the prompt starts getting cited.
+
+<Related slugs={['run-a-geo-audit-using-mcp', 'find-weak-prompts-in-a-cluster-using-mcp']} />

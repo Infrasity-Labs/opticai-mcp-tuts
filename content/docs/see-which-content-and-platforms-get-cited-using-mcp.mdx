@@ -1,0 +1,158 @@
+---
+title: "How to see which content and platforms get cited using Optic MCP"
+description: Break a cluster's AI citations down by content format, page type and source platform, then pick the next format to publish.
+category: competitors
+order: 2
+time: "8 min"
+tools:
+  - get_cluster_content_and_sources
+---
+
+Knowing who gets cited is only half the picture. The other half is what kind of page earns the citation. If engines keep citing comparison pages and Reddit threads for your cluster, a new product-docs page will not move the needle. `get_cluster_content_and_sources` answers this for one cluster in a single call.
+
+It sorts every cited URL by content format, by the page type on your own site, and by source platform. It also splits citations between your domains and everyone else's. This tutorial walks through each part and ends with a decision on what to publish next.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic. See [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- The cluster you want to inspect has evaluation runs inside the window you ask about. If it has none, the tool returns a note asking you to increase `days` instead of data.
+- You know the cluster slug. Ask Claude to list your clusters if you do not.
+
+## Ask for the content and source breakdown
+
+Name the cluster and, if you want, a window. `days` defaults to 90 (maximum 400) and `top_pages_limit` defaults to 10 (maximum 50). The tool only reads data.
+
+<TryAsking items={['What content types and platforms get cited for the api-gateway cluster over the last 90 days?']} />
+
+<Chat>
+<Ask>What content types and platforms get cited for the api-gateway cluster over the last 90 days?</Ask>
+<Reply tools={['get_cluster_content_and_sources']}>
+
+For **API Gateway** (last 90 days), engines made 520 citations. 120 (23%) pointed at acme.dev and 400 (77%) pointed at other sites.
+
+Content format of cited pages:
+
+| Format | acme.dev | Everyone else |
+| --- | --- | --- |
+| how-to | 38 | 74 |
+| comparison | 6 | 96 |
+| listicle | 4 | 88 |
+| explainer | 22 | 52 |
+| other | 50 | 90 |
+
+Comparison and listicle pages are the most cited formats from other sites, and you have only 10 of them between you.
+
+</Reply>
+</Chat>
+
+The `content_format` field keys each count as `owned:<format>` or `competitor:<format>`. The format comes from the URL path alone, not from reading the page. The five formats are `how-to`, `comparison`, `listicle`, `explainer` and `other`. A URL like `/best-api-gateways` counts as a listicle, and `/gatewayhq-vs-routekit` counts as a comparison.
+
+<Callout type="info" title="Formats are a URL heuristic">
+Because the format is guessed from the path, a page with a vague URL lands in `other`. Treat the split as a strong hint, not an exact audit. A large `other` bucket usually means plain product or docs URLs.
+</Callout>
+
+## Read the owned versus third-party split
+
+Next, ask where the citations land and which of your own pages earn them.
+
+<Chat>
+<Ask>Which of our own page types and pages earn citations in api-gateway?</Ask>
+<Reply tools={['get_cluster_content_and_sources']}>
+
+Your 120 citations by page type:
+
+| Page type | Citations |
+| --- | --- |
+| blog | 52 |
+| other-deep-page | 30 |
+| resource | 18 |
+| homepage | 12 |
+| landing-page | 8 |
+
+Top cited pages:
+
+| Page | Cites | Mean rank | Best rank |
+| --- | --- | --- | --- |
+| `acme.dev/blog/rate-limiting-explained` | 21 | 2.4 | 1 |
+| `acme.dev/blog/how-to-secure-an-api-gateway` | 17 | 3.1 | 1 |
+| `acme.dev/resources/api-gateway-guide` | 14 | 2.8 | 2 |
+| `acme.dev/` | 12 | 4.5 | 2 |
+
+</Reply>
+</Chat>
+
+Your own pages are classified from the URL path: `homepage` for `/`, `blog` for `/blog/...`, `service-page` for `/service(s)/...`, `landing-page` for `/pricing`, `/landing` and `/lp`, `resource` for `/resource(s)/` and `/guide(s)/`, and `other-deep-page` for anything else. Other sites' pages are all counted as `off-domain`.
+
+In `top_owned_pages`, `cites` is how often a URL was cited, `mean_rank` is its average best position, and `best_rank` is its single best position. Lower is better. Pages with many cites and a low mean rank are your proven winners, so link to them from newer content.
+
+## See which platforms engines trust
+
+Now look at the 400 third-party citations. This is where you learn whether to publish on your own site, or earn mentions elsewhere.
+
+<Chat>
+<Ask>Break down the third-party sources for api-gateway by platform and show the top domains.</Ask>
+<Reply tools={['get_cluster_content_and_sources']}>
+
+Third-party citations by platform:
+
+| Platform | Citations | Share |
+| --- | --- | --- |
+| other | 148 | 37% |
+| reddit.com | 72 | 18% |
+| review-site | 44 | 11% |
+| editorial | 40 | 10% |
+| dev.to | 36 | 9% |
+| medium.com | 24 | 6% |
+| educational | 20 | 5% |
+| platform | 16 | 4% |
+
+Top named domains:
+
+| Domain | Citations | Share | Category |
+| --- | --- | --- | --- |
+| reddit.com | 72 | 18% | reddit.com |
+| gatewayhq.com | 58 | 15% | other |
+| g2.com | 44 | 11% | review-site |
+| routekit.io | 41 | 10% | other |
+| dev.to | 36 | 9% | dev.to |
+| apiforge.dev | 33 | 8% | other |
+| medium.com | 24 | 6% | medium.com |
+| meshly.io | 16 | 4% | other |
+
+</Reply>
+</Chat>
+
+`source_platforms` groups non-owned citations. Social and community sites such as Reddit, dev.to and Medium are listed under their own domain. The other groups are `editorial`, `review-site`, `platform`, `educational` and `other`. Shares are of third-party citations only. `top_third_party_sources` lists up to 20 domains with the same share maths.
+
+Here, `other` is mostly competitor sites, and the community and review platforms add up to roughly 44% of the rest. That means engines lean on discussion and reviews, not just vendor pages.
+
+## Check what each engine prefers
+
+Engines do not all cite the same things. Ask for the per-engine view.
+
+<Chat>
+<Ask>Does each engine prefer different page types or sources for api-gateway?</Ask>
+<Reply tools={['get_cluster_content_and_sources']}>
+
+| Engine | Top page types (citations) | Top source |
+| --- | --- | --- |
+| chatgpt | off-domain (190), blog (28), other-deep-page (14) | reddit.com |
+| perplexity | off-domain (140), blog (16), resource (10) | g2.com |
+| gemini | off-domain (70), blog (8), homepage (6) | gatewayhq.com |
+
+</Reply>
+</Chat>
+
+`engine_preferences` gives each engine's top three page types and its single most cited third-party domain. The `off-domain` row is other sites, so a large number there just reflects how many third-party citations that engine produced. The useful signal is the top source and which of your own page types appear beside it.
+
+## Decide what to publish next
+
+Match the gaps to a format:
+
+- **Comparison and listicle gap:** others have 184 citations in these formats and you have 10. Publish honest comparison pages. Use [Find who is cited instead of you](/find-who-is-cited-instead-of-you-using-mcp) to pick the rivals, and [Find listicles worth pitching](/find-listicles-worth-pitching-using-mcp) for third-party roundups.
+- **Strong blog and resource pages:** keep updating them and link new pages from them.
+- **Reddit, review and dev.to share:** these are earned channels. Build answers, reviews and cross-posts there, because publishing only on acme.dev cannot fill them.
+
+Pick one gap, such as a comparison page against `gatewayhq.com`, and rerun this prompt after the next evaluation run to see if the `owned:comparison` count moves.
+
+<Related slugs={['find-who-is-cited-instead-of-you-using-mcp', 'find-listicles-worth-pitching-using-mcp']} />

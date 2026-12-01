@@ -1,0 +1,136 @@
+---
+title: "How to track AI Overviews for your pages Using Optic MCP"
+description: List the publication pages Optic tracks and see which of them appear in Google AI Overviews.
+category: community
+order: 2
+time: "6 min"
+tools:
+  - get_page_titles
+  - get_pub_ai_overviews
+---
+
+Articles you publish on platforms such as Medium or dev.to can show up inside Google's AI Overview for a search query. When they do, your brand is in front of people before they click anything. Optic tracks a list of your publication pages and saves whether each one appeared for the queries it checked.
+
+This tutorial shows how to ask Claude for that list, then for the saved AI Overview results, and how to separate the pages that earn a place from the ones that never do.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- Your workspace has tracked publication URLs. They are added per cluster in Optic.
+- AI Overview checks have already run for those pages at least once.
+
+<Callout type="info" title="Saved data, not live">
+Both tools read results Optic has already stored. Neither one checks Google when you ask. If a page was published or edited after its last check, the result does not reflect that yet.
+</Callout>
+
+## List the pages Optic tracks
+
+Start with the inventory. `get_page_titles` returns your tracked publication URLs with the cluster and platform each one belongs to. Despite its name, it does not fetch page titles. It only lists the URLs.
+
+<TryAsking items={['Which publication pages is Optic tracking for Acme Cloud?']} />
+
+<Chat>
+<Ask>Which publication pages is Optic tracking for Acme Cloud?</Ask>
+<Reply tools={['get_page_titles']}>
+
+Optic tracks 6 publication pages, newest first:
+
+| URL | Cluster | Platform | Added |
+| --- | --- | --- | --- |
+| `dev.to/acme/observability-checklist` | `observability` | dev.to | Nov 24 |
+| `medium.com/@acme/api-pricing-models` | `pricing-plans` | medium | Nov 17 |
+| `dev.to/acme/tracing-microservices` | `observability` | dev.to | Nov 10 |
+| `medium.com/@acme/choosing-an-api-gateway` | `api-gateway` | medium | Oct 29 |
+| `dev.to/acme/rate-limiting-explained` | `api-gateway` | dev.to | Oct 22 |
+| `medium.com/@acme/api-gateway-for-startups` | `api-gateway` | medium | Oct 15 |
+
+</Reply>
+</Chat>
+
+Each row carries the page `url`, its `cluster_slug`, the `platform` and the date it was added. The call takes an optional `limit` (default 100, maximum 500) if you need to cap a long list.
+
+## See which pages appear in AI Overviews
+
+Now ask for the results. `get_pub_ai_overviews` takes `days` (default 30, maximum 365) and `limit` (default 100, maximum 500). It returns the saved checks from that window, newest first, along with the tracked URLs.
+
+<TryAsking items={['Which of my tracked pages appeared in Google AI Overviews in the last 30 days?']} />
+
+<Chat>
+<Ask>Which of my tracked pages appeared in Google AI Overviews in the last 30 days?</Ask>
+<Reply tools={['get_pub_ai_overviews']}>
+
+There are 6 saved checks from the last 30 days. 3 of your 6 tracked pages appeared in an AI Overview:
+
+| Page | Search query | In overview | Position | Checked |
+| --- | --- | --- | --- | --- |
+| `medium.com/@acme/api-gateway-for-startups` | best api gateway for startups | Yes | 2 | Nov 29 |
+| `medium.com/@acme/api-gateway-for-startups` | api gateway comparison | Yes | 4 | Nov 29 |
+| `dev.to/acme/rate-limiting-explained` | what is api rate limiting | Yes | 1 | Nov 28 |
+| `dev.to/acme/tracing-microservices` | distributed tracing for microservices | Yes | 3 | Nov 28 |
+| `medium.com/@acme/choosing-an-api-gateway` | how to choose an api gateway | No | none | Nov 28 |
+| `medium.com/@acme/api-pricing-models` | api pricing models | No | none | Nov 27 |
+
+</Reply>
+</Chat>
+
+Each check pairs one page with one search query. The fields mean:
+
+- **In overview** is `found_in_overview`. Yes means the page was cited in the AI Overview for that query.
+- **Position** is `overview_position`. It is empty when the page was not found. A lower number means an earlier position in the overview.
+- **Checked** is `checked_at`, the date of the saved check.
+
+The `api-gateway-for-startups` article appears for two queries, so it is your strongest page. Position 1 for the rate limiting query is the best placement in the list.
+
+## Find the pages that never appear
+
+The pages to worry about are the tracked ones with no appearance. Ask Claude to compare the two lists for you.
+
+<Chat>
+<Ask>Which tracked pages have never appeared in an AI Overview? Group them by cluster.</Ask>
+<Reply tools={['get_page_titles', 'get_pub_ai_overviews']}>
+
+3 of your 6 tracked pages have no appearance in the last 30 days:
+
+**`api-gateway`**
+- `medium.com/@acme/choosing-an-api-gateway`: checked for "how to choose an api gateway", not found.
+
+**`pricing-plans`**
+- `medium.com/@acme/api-pricing-models`: checked for "api pricing models", not found.
+
+**`observability`**
+- `dev.to/acme/observability-checklist`: no saved check in this window. It was added on Nov 24, so it may not have been checked yet.
+
+</Reply>
+</Chat>
+
+Treat the two kinds of miss differently:
+
+- **Checked and not found** means Google looked and did not cite the page. Compare it with a page that does appear in the same cluster, such as `api-gateway-for-startups`. Check whether its title and opening answer the exact query, then rework the article.
+- **No saved check** means there is no evidence either way. Do not rewrite the page yet. Wait for the next check, or widen the window with `days` up to 365 to see older results.
+
+To see what AI engines cite from your site more broadly, read [See Which Content and Platforms Get Cited](/see-which-content-and-platforms-get-cited-using-mcp).
+
+## Decide what to improve
+
+Ask Claude to turn the gaps into a short list of actions.
+
+<Chat>
+<Ask>For the pages that did not appear, what should I change first?</Ask>
+<Reply tools={['get_pub_ai_overviews']}>
+
+Based on the saved checks:
+
+1. **`api-pricing-models`**: it targets "api pricing models" but was not cited. Add a direct two-sentence answer at the top and a comparison table of pricing models.
+2. **`choosing-an-api-gateway`**: it misses "how to choose an api gateway". Mirror the structure of `api-gateway-for-startups`, which holds positions 2 and 4 in the same cluster.
+3. **`observability-checklist`**: no check yet, so leave it until a result is saved.
+
+These are suggestions drawn from where pages did and did not appear. The data shows the outcome, not the reason Google chose a source.
+
+</Reply>
+</Chat>
+
+The tools return outcomes only, so the reasons are Claude's inference. Treat them as hypotheses and re-check after you edit.
+
+Pick the one tracked page that was checked and missed, rewrite its opening to answer the query directly, and review the saved results again after the next check. If you also want to see how your own site pages score, run a [GEO audit](/run-a-geo-audit-using-mcp).
+
+<Related slugs={['see-which-content-and-platforms-get-cited-using-mcp', 'run-a-geo-audit-using-mcp']} />

@@ -1,0 +1,128 @@
+---
+title: "How to find who is cited instead of you using Optic MCP"
+description: List the competitors and websites AI engines cite for your cluster, and turn them into a comparison and listing plan.
+category: competitors
+order: 1
+time: "8 min"
+tools:
+  - list_geo_competitors
+  - list_citation_domains
+---
+
+When an AI engine answers "best API gateway for startups" and does not name you, someone else filled that slot. Two questions follow. Which competitors keep showing up, and which websites do the engines trust enough to cite? The first tells you who to compare against. The second tells you where to get mentioned.
+
+Optic answers both with read-only tools. `list_geo_competitors` ranks the competitors that appear in your share-of-voice data. `list_citation_domains` lists every external site cited in recent checks. This tutorial runs both for one cluster and shows how to sort the results into a plan.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- The cluster you want to study has run checks in the period you ask about. With no runs in the period, both tools return nothing.
+- You have competitor domains configured on the cluster. `list_geo_competitors` only reports competitors you already track.
+
+## See which competitors show up most
+
+Ask for one cluster by its slug. The tool accepts `cluster_slug`, `days` (1 to 365, default 30) and `top_n` (1 to 20, default 5).
+
+<TryAsking items={['Which competitors show up most for my api-gateway cluster in the last 30 days? Show the top 5.']} />
+
+<Chat>
+<Ask>Which competitors show up most for my api-gateway cluster in the last 30 days? Show the top 5.</Ask>
+<Reply tools={['list_geo_competitors']}>
+
+In the API Gateway cluster over the last 30 days, 4 of your 4 configured competitors were mentioned:
+
+| Rank | Competitor | Share of voice | Mentions |
+| --- | --- | --- | --- |
+| 1 | `gatewayhq.com` | 19% | 38 |
+| 2 | `routekit.io` | 15% | 30 |
+| 3 | `apiforge.dev` | 11% | 22 |
+| 4 | `meshly.io` | 5% | 10 |
+
+`gatewayhq.com` is the clear leader. `meshly.io` is rarely mentioned here.
+
+</Reply>
+</Chat>
+
+Each row has a `rank`, a `domain`, a `sov_pct` and a `mentions` count. The percentage is that domain's mentions divided by all domain mentions found in the cluster's checks, not only competitor mentions. That is why the four shares add up to 50%, not 100%. The rest goes to your own domain and to other websites.
+
+Two details matter. The list is cross-referenced against what engines actually cited, so a configured competitor that never appeared is left out. The response also includes `configured_total`, the size of your full configured list, so you can tell how many were dropped.
+
+## See which websites engines cite
+
+Now widen the view from competitors to every site cited. This tool takes the same `cluster_slug` and `days` arguments. It has no `top_n`, so Claude gets the full list and decides what to show.
+
+<Chat>
+<Ask>Which websites were cited most for api-gateway in the last 30 days? Show the top 10.</Ask>
+<Reply tools={['list_citation_domains']}>
+
+49 distinct domains were cited for API Gateway in the last 30 days. The top 10:
+
+| Domain | Times cited |
+| --- | --- |
+| `acme.dev` | 41 |
+| `gatewayhq.com` | 33 |
+| `reddit.com` | 29 |
+| `dev.to` | 24 |
+| `stackoverflow.com` | 19 |
+| `apiforge.dev` | 17 |
+| `devtoolsranked.com` | 15 |
+| `routekit.io` | 14 |
+| `apireviews.io` | 11 |
+| `medium.com` | 9 |
+
+</Reply>
+</Chat>
+
+The tool returns a list of `domain` and `count` pairs, sorted by `count`, plus a `total` of distinct domains. A count is how many times a URL on that domain was cited across the checks in the period. A leading `www.` is removed, so `www.reddit.com` and `reddit.com` are one row.
+
+Your own domain can appear in this list. Treat it as your baseline: any domain above `acme.dev` is cited more often than you.
+
+<Callout type="info" title="Citations are not mentions">
+The competitor tool counts every URL it finds for a domain, including links that were seen but not cited. The citation tool counts cited URLs only. The same domain can therefore have different numbers in the two answers, as `gatewayhq.com` does here (38 and 33).
+</Callout>
+
+## Sort the list into three groups
+
+The citation tool does not label domains. It returns the domain and a count, so you sort them. Ask Claude to do it, and check its grouping.
+
+<Chat>
+<Ask>Group those 10 domains into competitors, review or listicle sites, and platforms. Tell me what to do about each group.</Ask>
+<Reply>
+
+**Competitors** (`gatewayhq.com`, `apiforge.dev`, `routekit.io`): vendors selling a rival product. They match your tracked list. Compare your pages against theirs.
+
+**Review and listicle sites** (`devtoolsranked.com`, `apireviews.io`): third-party "best of" pages. You cannot rewrite them, but you can ask to be added.
+
+**Platforms** (`reddit.com`, `dev.to`, `stackoverflow.com`, `medium.com`): open sites where anyone can post. You earn a citation by answering questions or publishing there.
+
+**Your own site**: `acme.dev` at 41 citations.
+
+</Reply>
+</Chat>
+
+This grouping is Claude's judgment, based on the domain names and your tracked competitors, so skim it before acting. Each group needs a different response:
+
+- **Competitors:** pick the top one or two and compare against them. Their cited pages show what engines like.
+- **Review and listicle sites:** these are the fastest wins. A single added mention can show up across many answers.
+- **Platforms:** these reward steady participation, such as answers and posts, over a one-off pitch.
+
+## Turn it into a plan
+
+Ask for a short action list built from both results.
+
+<Chat>
+<Ask>Using both results, give me three actions for api-gateway.</Ask>
+<Reply>
+
+1. Compare `acme.dev` against `gatewayhq.com`, which leads at 19% share of voice and 33 citations.
+2. Pitch `devtoolsranked.com` and `apireviews.io`, together 26 citations and neither mentions you in this data.
+3. Answer questions on `stackoverflow.com` and `reddit.com`, which together account for 48 citations.
+
+</Reply>
+</Chat>
+
+Note that Claude cannot see whether a listicle already mentions you from these two tools. Open the page before pitching.
+
+Next, take the listicle sites into [Find Listicles Worth Pitching](/find-listicles-worth-pitching-using-mcp), and see which of your own pages and platforms engines cite in [See Which Content and Platforms Get Cited](/see-which-content-and-platforms-get-cited-using-mcp).
+
+<Related slugs={['find-listicles-worth-pitching-using-mcp', 'see-which-content-and-platforms-get-cited-using-mcp']} />

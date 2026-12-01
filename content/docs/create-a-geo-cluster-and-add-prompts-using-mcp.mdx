@@ -1,0 +1,136 @@
+---
+title: "How to create a GEO cluster and add prompts using Optic MCP"
+description: Check your existing clusters, create a new one, add buyer-intent prompts, and confirm it all from Claude.
+category: prompts
+order: 3
+time: "6 min"
+tools:
+  - list_geo_clusters
+  - create_geo_cluster
+  - add_geo_cluster_prompts
+---
+
+A GEO cluster is a topic you want to be cited for, such as "API Gateway", plus the prompts Optic asks AI engines about that topic. When you launch a new product line or notice a gap in your coverage, you need a new cluster. You can create one and fill it with prompts from a Claude chat, without opening the dashboard.
+
+This tutorial uses three tools in order: list your clusters, create an empty one, then add prompts to it. Two of the three write data, so read the notes on each step before you run it.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- You know the topic you want to track and have a short list of questions a buyer would ask about it.
+- Your company has a domain on file in Optic, or you have the URL you want the cluster to target.
+
+<Callout type="warn" title="These tools change your data">
+`create_geo_cluster` and `add_geo_cluster_prompts` write to your workspace immediately. Claude does not ask you to confirm, and there is no delete tool over MCP. Check the wording of your request before you send it.
+</Callout>
+
+## Check which clusters already exist
+
+Start with a read-only call so you do not create a cluster that overlaps an existing one.
+
+<TryAsking items={['Which GEO clusters do I have in Optic?']} />
+
+<Chat>
+<Ask>Which GEO clusters do I have in Optic?</Ask>
+<Reply tools={['list_geo_clusters']}>
+
+You have 3 GEO clusters in Acme Cloud:
+
+| Cluster | Slug | Targets | Competitors tracked |
+| --- | --- | --- | --- |
+| API Gateway | `api-gateway` | https://acme.dev | 4 |
+| Observability | `observability` | https://acme.dev | 5 |
+| Pricing & Plans | `pricing-plans` | https://acme.dev | 3 |
+
+</Reply>
+</Chat>
+
+`list_geo_clusters` returns each cluster's slug, name, targets (the domains you want cited), competitors and creation date. The slug matters most. A new cluster gets its slug from its name, so a name that matches an existing slug will be rejected in the next step.
+
+## Create an empty cluster
+
+Give Claude a name. You can also pass a description and target URLs.
+
+<Chat>
+<Ask>Create a new GEO cluster called "API Security" for acme.dev.</Ask>
+<Reply tools={['create_geo_cluster']}>
+
+Done. I created the cluster:
+
+- **Name:** API Security
+- **Slug:** `api-security`
+- **Targets:** https://acme.dev
+- **Prompts:** 0
+
+The cluster is empty, so Optic has nothing to evaluate yet. Want me to add prompts?
+
+</Reply>
+</Chat>
+
+What the tool does:
+
+- `name` is required, up to 200 characters. The slug is made from the name, or from `id` if you pass one (up to 80 characters).
+- `targets` accepts up to 20 URLs. If you leave it out, Optic uses your company's domain on file. If there is no domain on file, the call fails and asks you to pass targets.
+- `label` defaults to `default`. The slug must be unique within a label for your company.
+- The cluster always starts with zero prompts.
+
+If the slug is taken, nothing is created and Claude reports that a cluster with that slug already exists in the label. Rename the cluster or pass a different `id`.
+
+## Add prompts to the cluster
+
+Now add the questions. Use the slug from the previous step.
+
+<TryAsking items={['Add these prompts to the api-security cluster: "best API security tools for startups", "how to protect a public API from abuse", "API gateway vs web application firewall", "best API security tools for startups"']} />
+
+<Chat>
+<Ask>Add these prompts to the api-security cluster: "best API security tools for startups", "how to protect a public API from abuse", "API gateway vs web application firewall", "best API security tools for startups"</Ask>
+<Reply tools={['add_geo_cluster_prompts']}>
+
+I added 3 prompts to `api-security`:
+
+- best API security tools for startups
+- how to protect a public API from abuse
+- API gateway vs web application firewall
+
+1 duplicate was skipped: "best API security tools for startups" appeared twice in your list.
+
+</Reply>
+</Chat>
+
+The tool takes `cluster_slug` and `prompts`. Here is how it behaves:
+
+- Each call adds between 1 and 50 prompts, and each prompt can be up to 500 characters.
+- Prompts are appended. Existing prompts are never replaced, so you can call it again later to add more.
+- Duplicates are skipped, not treated as errors. A prompt counts as a duplicate when it matches an existing one ignoring upper and lower case and surrounding spaces. This also catches repeats inside the same request.
+- The reply lists `added` and `skipped_duplicates`, so you can see exactly what changed.
+- If the slug does not exist, the call fails with a not-found error and nothing is written.
+
+<Callout type="idea" title="Choose prompts a buyer would actually ask">
+Write each prompt the way a person would type it into an AI assistant while deciding what to buy: "best API gateway for startups", "X vs Y", "how do I secure a public API". Cover the whole decision, from problem-aware questions to comparisons. Avoid your own brand name in the prompt, because then you are only measuring whether the engine knows you, not whether it recommends you. Keep each prompt about one topic, and start with 5 to 15 you would be happy to defend.
+</Callout>
+
+## Verify the result
+
+Finish with a read-only check that the cluster exists.
+
+<Chat>
+<Ask>List my GEO clusters again.</Ask>
+<Reply tools={['list_geo_clusters']}>
+
+You now have 4 GEO clusters in Acme Cloud:
+
+| Cluster | Slug | Targets |
+| --- | --- | --- |
+| API Gateway | `api-gateway` | https://acme.dev |
+| Observability | `observability` | https://acme.dev |
+| Pricing & Plans | `pricing-plans` | https://acme.dev |
+| API Security | `api-security` | https://acme.dev |
+
+</Reply>
+</Chat>
+
+`list_geo_clusters` confirms the cluster and its slug. It does not return prompts, so the prompt list comes from the `add_geo_cluster_prompts` reply. Citation data for the new prompts appears only after Optic evaluates them in a later run, so do not expect results in the same chat.
+
+Once the cluster has run, open its prompt breakdown to see which prompts you win and which you lose.
+
+<Related slugs={['find-weak-prompts-in-a-cluster-using-mcp', 'read-your-geo-overview-using-mcp']} />

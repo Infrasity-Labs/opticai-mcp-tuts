@@ -1,0 +1,120 @@
+---
+title: "How to find listicles worth pitching using Optic MCP"
+description: Ask Claude which "best of" pages AI engines cite, which ones skip you, and which to pitch first.
+category: competitors
+order: 3
+time: "8 min"
+tools:
+  - get_geo_listicles
+---
+
+When someone asks an AI engine for "the best API gateway for startups", the answer often leans on a third-party roundup such as "10 best API gateways". If your brand is not named alongside that page, you are easy to leave out. A listicle you can get added to is one of the fastest ways to change an answer.
+
+Optic's listicles data finds those roundup pages for you, grouped by cluster and prompt, and flags the ones that were never cited in the same answer as your domain. In this tutorial you ask Claude for that list, rank it, and turn the top few rows into outreach.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- At least one of your GEO clusters is enabled, has prompts, and has finished runs in the window you ask about. Without runs the tool has nothing to show.
+- You know your cluster slugs. If not, ask Claude "Which GEO clusters do I have?".
+
+## Pull the listicles that engines cite
+
+`get_geo_listicles` takes an optional `range` of 7, 30 or 90 days (default 30) and an optional `cluster` slug (default `all`). It only reads data.
+
+<TryAsking items={['Show me the listicles AI engines cited for my clusters in the last 30 days, and which ones skip Acme Cloud.']} />
+
+<Chat>
+<Ask>Show me the listicles AI engines cited for my clusters in the last 30 days, and which ones skip Acme Cloud.</Ask>
+<Reply tools={['get_geo_listicles']}>
+
+Across your 3 active clusters, engines cited 9 distinct listicle pages in the last 30 days. 6 of them were never cited in the same answer as acme.dev.
+
+| Cluster | Listicles | Missing you |
+| --- | --- | --- |
+| All clusters | 9 | 6 |
+| API Gateway (`api-gateway`) | 5 | 4 |
+| Observability (`observability`) | 3 | 1 |
+| Pricing & Plans (`pricing-plans`) | 1 | 1 |
+
+API Gateway is where most of the gap sits.
+
+</Reply>
+</Chat>
+
+<Stats items={[
+  { label: 'Listicle citations', value: '41', note: 'third-party roundup citations', trend: 'flat' },
+  { label: 'Also cite you', value: '13', note: '32% of listicle citations', trend: 'flat' },
+  { label: 'Listicles tracked', value: '9', note: 'distinct pages', trend: 'flat' },
+  { label: 'Not listing you', value: '6 of 9', note: 'your outreach targets', trend: 'down' }
+]} />
+
+These match the cards on the Listicles page in Optic. **Also cite you** counts citations where the same answer also cited your domain. Your own pages are never listed as rows.
+
+<Callout type="info" title="How a page is recognised as a listicle">
+Optic judges the page address, not the content. Addresses that start with a number or contain words like `best`, `top`, `tools` or `list` count. A roundup with a plain address can be missed, and an unrelated page with `tools` in its address can slip in.
+</Callout>
+
+## Drill into one cluster
+
+Narrow to the cluster with the biggest gap. Claude passes its slug as `cluster`.
+
+<Chat>
+<Ask>Which listicles in the api-gateway cluster should I pitch? Use the last 90 days.</Ask>
+<Reply tools={['get_geo_listicles']}>
+
+For "best API gateway for startups" (3 listicles skip you):
+
+| Page | Domain | Type | Cites | Engines | Lists you |
+| --- | --- | --- | --- | --- | --- |
+| Best Api Gateways For Startups 2026 | devtoolsweekly.com | Publisher | 7 | ChatGPT, Perplexity | No |
+| Top Api Gateway Tools | gatewayhq.com | Competitor | 4 | ChatGPT | No |
+| 10 Best Api Gateway Tools | stackcompare.io | Publisher | 3 | Gemini | Yes |
+| Best Api Gateway Software | routekit.io | Competitor | 2 | Perplexity | No |
+
+</Reply>
+</Chat>
+
+Here is how to read each column:
+
+- **Page** is a title guessed from the last part of the address, so it can look rough. Open the URL to see the real title.
+- **Type** is the kind of site: a publisher, or a competitor domain you track.
+- **Cites** is how many times engines cited this page for this prompt. **Engines** shows which ones.
+- **Lists you** is true when your domain was cited in the same answer at least once. It does not prove the page's own list includes you, because Optic cannot read inside the page.
+
+Prompts come back sorted by how many listicles skip you, then by total citations. Each row can also carry `tags` and a suggested `next_step`.
+
+## Prioritise the targets
+
+Work down the table with three questions:
+
+1. **Is it cited often?** A page with 7 citations across two engines shapes more answers than one with 2. Start there.
+2. **Does it skip you?** A **No** under **Lists you** is a gap. A **Yes** page needs upkeep, not a pitch.
+3. **Who owns it?** A **Competitor** domain, like `gatewayhq.com`, is its own marketing, so a pitch rarely works. A **Publisher** like `devtoolsweekly.com` is a real target.
+
+<Callout type="info" title="Which brands are on each page">
+The tool tells you whether you were cited alongside a page, not which other brands the page names. To see who engines cite instead of you, use [Find Who Is Cited Instead of You](/find-who-is-cited-instead-of-you-using-mcp).
+</Callout>
+
+Here, `devtoolsweekly.com` is the first pitch: 7 citations, two engines, a publisher, and no mention of you. `stackcompare.io` already pairs with you, so leave it.
+
+## Draft the outreach
+
+Ask Claude to turn the top row into a message. This step is writing help only, so Claude drafts from what it already fetched and calls no new tool.
+
+<Chat>
+<Ask>Draft a short email to devtoolsweekly.com asking to be added to their "best API gateways for startups" roundup.</Ask>
+<Reply>
+
+Subject: Suggestion for your "Best API Gateways for Startups 2026" list
+
+Hi, I read your roundup and found it useful when choosing a gateway. Acme Cloud is a developer API platform with a gateway built for small teams, and it is not on the list yet. Here is what it offers: [one-line summary and link to acme.dev]. If it fits your criteria, I would be glad to share a short summary, pricing and a test account so you can check it yourself. Thanks for keeping the list current.
+
+</Reply>
+</Chat>
+
+A pitch that works usually does three things: names the exact page and prompt topic, gives a reason you fit their criteria, and offers something verifiable such as data, a test account or an update to a section. Send it yourself, and find the right editor first. Optic's built-in pitch tracking is partly placeholder data, so keep your own record of who you contacted.
+
+Next, take the top three **Missing** rows for `api-gateway`, send those pitches this week, and rerun the same question in a month to see whether **Not listing you** drops. To see how engines differ in what they cite, read [Which AI Engines Cite You](/which-ai-engines-cite-you-using-mcp).
+
+<Related slugs={['find-who-is-cited-instead-of-you-using-mcp', 'which-ai-engines-cite-you-using-mcp']} />

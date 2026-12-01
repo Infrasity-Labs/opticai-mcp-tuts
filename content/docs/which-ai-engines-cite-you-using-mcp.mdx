@@ -1,0 +1,127 @@
+---
+title: How to see which AI engines cite you using Optic MCP
+description: Compare ChatGPT, Claude, Gemini and Perplexity on how often they cite you, then check whether a weak engine is falling or just quiet.
+category: visibility
+order: 3
+time: 8 min
+tools:
+  - get_geo_engines
+  - get_cluster_citation_trends
+---
+
+AI engines do not treat your brand the same way. ChatGPT may cite Acme Cloud on most of your tracked prompts while Perplexity almost never does. A single overall citation rate hides that, and the fix for each engine is different.
+
+In this tutorial you ask Claude for coverage by engine, find the engine where you are weakest, and then check that cluster's trend over time to decide whether the gap is real or just noise.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic. See [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- Your clusters have run on a schedule for a few weeks, so there is more than one scan day to compare.
+- You know a cluster slug to dig into, such as `api-gateway`. Ask Claude to list your clusters if you do not.
+
+## Compare coverage by engine
+
+Start with every cluster at once. `get_geo_engines` reads the Engines page. It takes a `range` of 7, 30 or 90 days (default 30) and an optional `cluster` slug (default `all`).
+
+<TryAsking items={['Which AI engines cite Acme Cloud, over the last 30 days across all clusters?']} />
+
+<Chat>
+<Ask>Which AI engines cite Acme Cloud, over the last 30 days across all clusters?</Ask>
+<Reply tools={['get_geo_engines']}>
+
+Across 24 tracked prompts in 3 clusters, the last 30 days:
+
+| Engine | Prompts that cite you | Coverage |
+| --- | --- | --- |
+| ChatGPT | 17 of 24 | 70.8% |
+| Claude | 15 of 24 | 62.5% |
+| Gemini | 13 of 24 | 54.2% |
+| Perplexity | 8 of 24 | 33.3% |
+
+Perplexity is your weakest engine, 37.5 points behind ChatGPT. Its 8 cited prompts come from Observability (4), API Gateway (3) and Pricing & Plans (1).
+
+</Reply>
+</Chat>
+
+Each engine's number is distinct tracked prompts it cited you on at least once, divided by all tracked prompts in scope. It is a coverage measure, not a share of every answer.
+
+Engines you do not see are not tracked for your account. ChatGPT, Claude, Gemini and Perplexity are tracked for every account. Google AI Overview, Copilot and Grok only appear for some accounts, and Gemini and Google AI Overview are always separate.
+
+## Find the cluster behind the gap
+
+Ask for the cluster by engine table to see where the weakness sits.
+
+<Chat>
+<Ask>Show me cited prompts by cluster for each engine.</Ask>
+<Reply tools={['get_geo_engines']}>
+
+| Cluster | Prompts | ChatGPT | Claude | Gemini | Perplexity |
+| --- | --- | --- | --- | --- | --- |
+| API Gateway (`api-gateway`) | 10 | 8 | 7 | 6 | 3 |
+| Observability (`observability`) | 8 | 6 | 5 | 4 | 4 |
+| Pricing & Plans (`pricing-plans`) | 6 | 3 | 3 | 3 | 1 |
+
+The biggest gap is API Gateway on Perplexity: 3 of 10, against 8 of 10 on ChatGPT.
+
+</Reply>
+</Chat>
+
+The same result also lists the pages each engine cites (always a 90 day window) and a prompt by engine grid marking each cell as cited, not cited, or uncounted. Uncounted means that engine has no answer for the prompt in the window. It is not a miss, so never read it as 0%.
+
+## Check the trend before you act
+
+A low number is only a problem if it is real. Ask for the trend of the weak cluster. `get_cluster_citation_trends` takes a `cluster_slug` and `days` (default 180, up to 400) and splits the citation rate by engine.
+
+<TryAsking items={['Show the citation trend for api-gateway over 90 days, split by engine.']} />
+
+<Chat>
+<Ask>Show the citation trend for api-gateway over 90 days, split by engine.</Ask>
+<Reply tools={['get_cluster_citation_trends']}>
+
+API Gateway, last 90 days, 45 scan dates. Overall mean citation rate is 52.4%, direction rising.
+
+| Engine | Mean rate | Slope (pts per scan) | r | Direction |
+| --- | --- | --- | --- | --- |
+| ChatGPT | 68.0% | +0.4 | 0.52 | rising |
+| Claude | 61.5% | +0.1 | 0.12 | flat |
+| Gemini | 49.0% | +1.1 | 0.66 | rising |
+| Perplexity | 31.2% | -0.8 | -0.58 | falling |
+
+Perplexity's most recent scan dates: 40%, 30%, 30%, 20%, each over 10 evaluations.
+
+</Reply>
+</Chat>
+
+How to read it:
+
+- **Mean** is the average citation rate across scan dates, and **evals** on each point is how many answers that day's rate rests on. A rate on 10 answers moves in steps of 10 points, so one answer swings it.
+- **Slope** is the average change in points per scan date.
+- **r** measures how steady that slope is. When `r` is between -0.3 and 0.3 the direction is reported as `flat`, whatever the slope says.
+- **Direction** is `rising`, `falling` or `flat`.
+
+<Callout type="info" title="Deciding whether a gap is real">
+Treat a gap as real when the engine is low on the coverage table, the direction is `falling` or stable with an `r` well past 0.3, and it holds across a 30 and a 90 day look. Treat it as noise when `r` is near zero, the window has only a few scan dates, or the engine has few answers.
+</Callout>
+
+Here Perplexity is both the lowest and falling with a clear `r` of -0.58, so the gap is real. Claude's `flat` direction is a stable baseline, not a problem.
+
+## Turn the gap into work
+
+Pull the pages each engine already cites, then pick the content to write for the weak one.
+
+<Chat>
+<Ask>For Perplexity, which of our pages does it cite and what third-party source does it lean on most?</Ask>
+<Reply tools={['get_geo_engines']}>
+
+Perplexity cites 4 distinct Acme Cloud pages: 2 blog posts, 1 service page and 1 other page. Its top third-party source is `gatewayhq.com`, a competitor, with 21 citations.
+
+Next step: compare the prompts where Perplexity does not cite you with the ones where ChatGPT does, and add comparison and how-to content that answers them.
+
+</Reply>
+</Chat>
+
+`get_geo_engines` returns, per engine, your cited pages with citation counts, your top page types, and the top third-party source. Use that to see what the engine rewards, then build content in that shape.
+
+Open the lowest `api-gateway` prompts from the prompt by engine grid and write or update the page that answers each one. Run the trend call again in a few weeks to see whether Perplexity's direction turns from `falling` to `flat`.
+
+<Related slugs={['read-your-geo-overview-using-mcp', 'find-listicles-worth-pitching-using-mcp']} />

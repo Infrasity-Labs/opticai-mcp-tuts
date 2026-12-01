@@ -1,0 +1,116 @@
+---
+title: How to read your GEO overview using Optic MCP
+description: Pull the cross-cluster AI visibility overview into Claude, read the headline numbers and trend, and pick the cluster to work on first.
+category: visibility
+order: 1
+time: 6 min
+tools:
+  - get_geo_overview
+---
+
+The overview is the first page to check each week. It answers one question across all your clusters at once: are AI engines citing us more or less than before, and where is the movement coming from?
+
+Claude can read the same overview through the `get_geo_overview` tool. It returns a headline, the key numbers compared with the previous period, a daily trend, a row per cluster and the prompts that moved. Claude then turns that into a short summary and a recommendation, so you do not have to scan the page yourself.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic. See [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- At least one cluster is being tracked, meaning Auto-monitor is on and the cluster has prompts. Only tracked clusters feed the overview's numbers.
+- Your clusters have been scanned recently. The overview compares the selected window with the one before it, so it needs runs in both.
+
+## Pull the overview
+
+Ask for the overview in plain language. By default Claude reads the last 30 days across all clusters and all engines.
+
+<TryAsking items={['Show me my GEO overview for the last 30 days.']} />
+
+<Chat>
+<Ask>Show me my GEO overview for the last 30 days.</Ask>
+<Reply tools={['get_geo_overview']}>
+
+Here is Acme Cloud's AI visibility overview for the last 30 days, across all 3 clusters and 4 engines.
+
+- **Citation rate:** 62.1% (298 of 480 answers cited acme.dev), up 2.2 points from 59.9% in the previous period.
+- **Share of voice:** 31.4%, ranked #2 of 5 domains.
+- **Average position:** 2.8 when cited.
+- **Prompts:** 24 tracked, 7 moved up and 3 moved down.
+- **Clusters:** 3 of 3 active.
+
+The overview's headline is a one-line summary of this, and none of your clusters need setup.
+
+</Reply>
+</Chat>
+
+You can narrow the view in the same message. Ask for the last 7 or 90 days, one cluster by its slug such as `api-gateway`, specific engines, or a custom date range. `range` accepts 7, 30 or 90 days. A `from` and `to` date pair overrides it.
+
+<Callout type="info" title="Data freshness">
+`get_geo_overview` only reads data. It does not start a new scan, so the numbers reflect the last runs Optic completed.
+</Callout>
+
+## Read the key numbers
+
+<Stats items={[
+  { label: 'Citation rate', value: '62.1%', note: '+2.2 pts vs previous period', trend: 'up' },
+  { label: 'Share of voice', value: '31.4%', note: 'Rank 2 of 5 domains', trend: 'flat' },
+  { label: 'Avg position', value: '2.8', note: 'When cited', trend: 'flat' },
+  { label: 'Prompts up / down', value: '7 / 3', note: '24 tracked', trend: 'up' },
+]} />
+
+- **Citation rate** is the share of AI answers that cite one of your domains. The change is shown in points against the previous window of the same length. Claude also sees the answer counts for both periods, so it can tell a real change from noise on a small sample.
+- **Share of voice** is your portion of all citations given out, yours and your rivals'. It is lower than citation rate by design, because an answer can cite you and several others.
+- **Average position** is where your citation sits in the answer. A lower number is better.
+- **Prompts up and down** count prompts whose rank improved or slipped between your two most recent scans.
+
+For the difference between citation rate and share of voice, see [Read the GEO dashboard](/read-the-geo-dashboard-citation-rate-vs-share-of-voice).
+
+## Compare clusters and the trend
+
+The overview includes one row per cluster, plus the daily trend. Ask Claude to put them side by side.
+
+<Chat>
+<Ask>Break that down by cluster and tell me how the trend looked.</Ask>
+<Reply tools={['get_geo_overview']}>
+
+| Cluster | Prompts | Answers | Citation rate | Change |
+| --- | --- | --- | --- | --- |
+| API Gateway (`api-gateway`) | 12 | 240 | 70.8% | +3.1 pts |
+| Observability (`observability`) | 7 | 140 | 58.6% | +2.4 pts |
+| Pricing & Plans (`pricing-plans`) | 5 | 100 | 46.0% | -1.5 pts |
+
+The three clusters add up to 24 prompts and 480 answers.
+
+The daily trend climbed through most of the window. Your citation rate was about 59% in the first week and about 64% in the last week. The only cluster that slipped is `pricing-plans`.
+
+</Reply>
+</Chat>
+
+Read the trend before the totals. A rising line with one falling cluster means the average hides a problem. A flat line with big prompt movement usually means gains and losses are cancelling out.
+
+## Find what moved and pick where to start
+
+The overview also lists prompts that gained, dropped, or were never cited in the window. Use that list to decide where to look first.
+
+<Chat>
+<Ask>Which cluster should I look at first, and why?</Ask>
+<Reply tools={['get_geo_overview']}>
+
+Start with **Pricing & Plans** (`pricing-plans`). It has the lowest citation rate at 46.0% and is the only cluster that fell, by 1.5 points.
+
+Prompts behind it:
+
+| Prompt | Movement |
+| --- | --- |
+| API pricing comparison for startups | Dropped, from rank 2 to not cited |
+| API gateway cost per million requests | Dropped, from rank 3 to rank 5 |
+| Is there a free tier for API gateways | Never cited in this window |
+
+API Gateway is healthy, with 70.8% and rising, so it can wait.
+
+</Reply>
+</Chat>
+
+Treat the three movement buckets differently. **Dropped** prompts are the quickest wins because you held a citation recently. **Never cited** prompts need new or better content. **Gained** prompts show what is working and is worth repeating.
+
+Next, open the weakest cluster and look at its prompts one by one. [Find which engines cite you](/which-ai-engines-cite-you-using-mcp) is a good next step if the drop looks tied to a single engine.
+
+<Related slugs={['which-ai-engines-cite-you-using-mcp', 'read-the-geo-dashboard-citation-rate-vs-share-of-voice']} />

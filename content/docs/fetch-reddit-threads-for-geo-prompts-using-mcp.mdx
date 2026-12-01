@@ -1,0 +1,134 @@
+---
+title: How to fetch Reddit threads for GEO prompts using Optic MCP
+description: Ask Claude for the Reddit threads that discuss your prompts and the threads AI engines actually cite, then pick which ones to join.
+category: community
+order: 1
+time: 8 min
+tools:
+  - get_cluster_reddit_threads
+  - get_cluster_reddit_citations
+---
+
+Reddit is one of the places AI engines read before they answer. If a thread about "best API gateway for startups" is cited again and again and Acme Cloud is not mentioned in it, that thread is a visible gap in your AI visibility. Optic gives you two different Reddit views, and this tutorial uses both through Claude.
+
+The first view lists threads where a prompt's topic is discussed. The second lists the Reddit threads that engines have actually cited in answers, with a flag for whether your brand is mentioned. The first tells you where conversations happen. The second tells you which ones move the answers.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic. See [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- You have a GEO cluster that has been evaluated recently, such as `api-gateway`.
+- You have opened the cluster's **Reddit Threads** page in Optic at least once, or Optic's daily job has loaded it. Without that, the first tool has nothing cached to read.
+
+## Find threads that discuss your prompts
+
+Ask for the threads per prompt. `get_cluster_reddit_threads` takes a `cluster_slug` and, optionally, one exact `prompt`.
+
+<TryAsking items={['Show me the Reddit threads discussing the prompts in my api-gateway cluster.']} />
+
+<Chat>
+<Ask>Show me the Reddit threads discussing the prompts in my api-gateway cluster.</Ask>
+<Reply tools={['get_cluster_reddit_threads']}>
+
+Two prompts in API Gateway have cached Reddit threads. One has none yet.
+
+**best API gateway for startups** (cached 6 hours ago, fresh)
+
+| Thread | Subreddit | Upvotes | Comments | Age |
+| --- | --- | --- | --- | --- |
+| Which API gateway should a 5-person team pick? | r/devstack_demo | 212 | 87 | 3 days |
+| Gateway vs reverse proxy, what do you use? | r/backendtalk_demo | 96 | 41 | 12 days |
+| Outgrew our DIY gateway, now what | r/startupdev_demo | 58 | 23 | 40 days |
+
+**how to rate limit an API** (cached 30 hours ago, stale)
+
+| Thread | Subreddit | Upvotes | Comments | Age |
+| --- | --- | --- | --- | --- |
+| Rate limiting per customer without Redis? | r/backendtalk_demo | 143 | 64 | 9 days |
+
+No cache yet for: **API gateway pricing comparison**.
+
+</Reply>
+</Chat>
+
+Each prompt reports `cached_at` and a `stale` flag. This tool only reads Optic's 24 hour cache. It never calls Reddit and writes nothing. A prompt marked stale is older than 24 hours, and a prompt listed under `prompts_without_cache` has not been loaded yet. Open the Reddit Threads page in Optic to load or refresh those.
+
+Each thread carries a title, subreddit, upvotes, comment count and age. The tool can also return `serp_posts`, search-result pages that rank for the prompt.
+
+<Callout type="info" title="Cache only, by design">
+If you need results fresher than 24 hours, load the prompt on the Reddit Threads page first, then ask Claude again.
+</Callout>
+
+## See which Reddit threads engines cite
+
+Discussion volume is not the same as influence. Ask which threads engines actually cite. `get_cluster_reddit_citations` takes `cluster_slug`, `days` (default 180, up to 400), `limit` (default 50, up to 200) and `live_check`.
+
+<Chat>
+<Ask>Which Reddit threads do AI engines cite for api-gateway over the last 90 days? Top 5 only.</Ask>
+<Reply tools={['get_cluster_reddit_citations']}>
+
+In the last 90 days, engines cited **7 distinct Reddit threads** a total of **40 times**. Here are the top 5:
+
+| Rank | Thread | Citations | Share | ChatGPT | Perplexity | Gemini | Mentions Acme |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | r/devstack_demo/comments/q1a2b3/which_api_gateway_should_a_5_person_team_pick | 14 | 35.0% | 6 | 6 | 2 | No |
+| 2 | r/backendtalk_demo/comments/q4c5d6/gateway_vs_reverse_proxy_what_do_you_use | 9 | 22.5% | 3 | 5 | 1 | Yes |
+| 3 | r/backendtalk_demo/comments/q7e8f9/rate_limiting_per_customer_without_redis | 7 | 17.5% | 4 | 2 | 1 | No |
+| 4 | r/startupdev_demo/comments/q0g1h2/outgrew_our_diy_gateway_now_what | 5 | 12.5% | 2 | 3 | 0 | No |
+| 5 | r/devstack_demo/comments/q3i4j5/api_gateway_pricing_horror_stories | 3 | 7.5% | 1 | 1 | 1 | Yes |
+
+Across the 7 threads, Acme Cloud is mentioned in 2, a **28.6%** brand mention rate. The live check ran and re-verified 4 threads against Reddit.
+
+</Reply>
+</Chat>
+
+Here is how to read the columns:
+
+- **Citations and share**: how many times engines cited the thread, and its share of all Reddit citations in the window. The ranking is by citation volume.
+- **Per-engine counts**: which engines lean on the thread. A thread cited mostly by one engine matters most for that engine.
+- **Mentions Acme**: the brand-mention flag. The reply also carries a `first_seen` date per thread and a per-date `trend` of how many threads were cited and how the mention rate moved.
+
+## Understand live_check
+
+By default `live_check` is `true`. Optic re-checks the top-ranked threads, up to 30, live against Reddit's API before replying, so `mentioned` reflects the current state. Threads whose cached check is still fresh come back instantly, and only stale or unchecked ones hit Reddit. This is slower, and the results are saved to Optic's cache.
+
+Pass `live_check: false` for an instant, cache-only read.
+
+<Chat>
+<Ask>Same thing, but use the cache only. I do not want a live check.</Ask>
+<Reply tools={['get_cluster_reddit_citations']}>
+
+Cache-only read, no live check performed. Of 7 threads, 5 have a cached check and 2 are unchecked.
+
+| Rank | Citations | Mentions Acme |
+| --- | --- | --- |
+| 1 | 14 | No |
+| 2 | 9 | Yes |
+| 3 | 7 | not yet checked |
+| 4 | 5 | No |
+| 5 | 3 | Yes |
+
+The mention rate covers the 5 checked threads only: 2 of 5, or 40.0%.
+
+</Reply>
+</Chat>
+
+In this mode `mentioned: null` means the thread has not been checked yet. It does not mean your brand is absent. The mention rate is calculated only over checked threads, so it can differ from the live figure. If you need a verdict on a specific thread, run the default live check.
+
+<Callout type="warn" title="Not a pure read">
+Because `live_check` defaults to `true`, a normal call makes real Reddit requests and writes to the mention cache. If the live check fails, the reply includes an error in its `live_check` block and falls back to cached mention data.
+</Callout>
+
+## Choose which threads to engage with
+
+Combine the two views and rank threads by this order:
+
+1. **Cited and not mentioned.** Thread 1 above has the biggest share at 35.0% and no Acme mention. This is your top opportunity.
+2. **Cited by an engine where you are weak.** Compare the per-engine counts with your engine visibility. Thread 3 is cited 4 times by ChatGPT.
+3. **Discussed and recent.** Threads from `get_cluster_reddit_threads` with many comments and a young age are still active. Old threads with few comments are poor places to start a conversation.
+4. **Skip threads that already mention you.** Threads 2 and 5 are already doing their job.
+
+Open the thread yourself, read it, and only add a reply if you have something useful to say. A helpful, honest answer from your team is worth more than a link drop.
+
+Next, take the thread at rank 1 and ask Claude which of your pages answers its question. Draft a genuine reply from that, then rerun `get_cluster_reddit_citations` in a few weeks to see whether the mention flag turns to Yes.
+
+<Related slugs={['find-who-is-cited-instead-of-you-using-mcp', 'analyze-a-geo-prompt-using-mcp']} />

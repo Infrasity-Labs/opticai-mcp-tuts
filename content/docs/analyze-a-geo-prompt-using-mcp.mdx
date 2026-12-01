@@ -1,0 +1,137 @@
+---
+title: "How to analyze a GEO prompt using Optic MCP"
+description: Open one tracked prompt in Claude to see why you are losing, what to fix, who is cited instead, and which of your pages target it.
+category: prompts
+order: 2
+time: "7 min"
+tools:
+  - get_geo_prompt_detail
+  - get_prompt_content
+---
+
+A cluster-level view tells you which prompts are weak. It does not tell you why. To decide what to write or refresh, you need to open one prompt and see how often you are cited, where you rank, who is cited instead, and which of your pages are meant to win it.
+
+This tutorial walks through one prompt, "best API gateway for startups" in the `api-gateway` cluster, using two Optic MCP tools. `get_geo_prompt_detail` returns the full prompt page. `get_prompt_content` shows which of your pages are mapped to the prompt.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- The cluster has been scanned at least once in the window you ask about. A prompt with no runs in the window returns an error.
+- You know the cluster slug and the exact prompt text. [Find weak prompts in a cluster](/find-weak-prompts-in-a-cluster-using-mcp) is the quickest way to get both.
+
+## Open the prompt
+
+Ask Claude for one prompt in one cluster. `get_geo_prompt_detail` needs `cluster_slug` and the exact `prompt` text, and takes an optional `range` of 7, 30 or 90 days (default 30).
+
+<TryAsking items={['Open the prompt "best API gateway for startups" in the api-gateway cluster for the last 30 days. Why am I losing it?']} />
+
+<Chat>
+<Ask>Open the prompt "best API gateway for startups" in the api-gateway cluster for the last 30 days. Why am I losing it?</Ask>
+<Reply tools={['get_geo_prompt_detail']}>
+
+Here is the prompt in API Gateway, last 30 days.
+
+- **Status:** `weak`. You are cited, but not at #1.
+- **Intent:** `list`
+- **Cited:** 38% of answers (9 of 24)
+- **Position:** #3 now, down from #2 on the previous scan
+- **Your share:** 18% of citations
+- **Owns the answer:** gatewayhq.com, with 34%
+
+Why you are losing:
+
+- Cited in only 38% of answers for this prompt, well below this cluster's 55% average.
+- Your position dropped from #2 to #3 since the last scan.
+- Your share of this prompt's citations (18%) trails the cluster average (31%).
+- Cited, but not first. You are sitting at #3 instead of #1.
+
+Suggested fix: **Tighten the page to earn the #1 spot, not just a mention.** You are cited at #3 rather than #1, and gatewayhq.com currently outranks you. Sharper answer-first structure and schema usually close this kind of gap. Target domains: gatewayhq.com, routekit.io, apiforge.dev.
+
+</Reply>
+</Chat>
+
+The prompt has one of four statuses:
+
+| Status | Meaning |
+| --- | --- |
+| `owned` | You are #1 in the latest scan. No fix is suggested. |
+| `weak` | You are cited in the latest scan, but not at #1. |
+| `dropped` | You were cited earlier in the window, but not in the latest scan. |
+| `missing` | No answer in the window cited you. |
+
+<Stats items={[
+  { label: 'Cited', value: '38%', note: '9 of 24 answers', trend: 'flat' },
+  { label: 'Position', value: '#3', note: 'down from #2', trend: 'down' },
+  { label: 'Your share', value: '18%', note: 'of citations on this prompt', trend: 'flat' },
+]} />
+
+Position is your best rank in the latest scan, and the change compares it with the scan before. Your share is the part of all citations on this prompt that point to your domains. A prompt can have a decent cited rate and still a small share if several rivals are cited next to you.
+
+The "why you are losing" bullets compare this prompt with the rest of its cluster, not with a fixed bar. A 38% cited rate is only a problem here because the cluster averages 55%. The suggested fix changes with status: `missing` asks for a focused page, `dropped` asks you to refresh the page that used to be cited, and `weak` asks you to tighten the page.
+
+## See who is cited instead of you
+
+The same call includes a domain breakdown for this prompt only. Ask Claude to list it.
+
+<Chat>
+<Ask>Who gets cited for that prompt, and how does each engine do?</Ask>
+<Reply tools={['get_geo_prompt_detail']}>
+
+Who is cited in answers for "best API gateway for startups":
+
+| Domain | Citations | Distinct URLs | Share | Flag |
+| --- | --- | --- | --- | --- |
+| gatewayhq.com | 34 | 6 | 34% | competitor |
+| acme.dev | 18 | 3 | 18% | you |
+| routekit.io | 16 | 4 | 16% | competitor |
+| apiforge.dev | 12 | 3 | 12% | competitor |
+| meshly.io | 8 | 2 | 8% | competitor |
+| dev.to | 7 | 5 | 7% | |
+| reddit.com | 5 | 4 | 5% | |
+
+By engine:
+
+| Engine | Answers | Cited | Cited rate | Latest rank | Top source | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| ChatGPT | 8 | 4 | 50% | #2 | gatewayhq.com (38%) | `weak` |
+| Perplexity | 8 | 3 | 38% | #3 | gatewayhq.com (31%) | `weak` |
+| Gemini | 8 | 2 | 25% | #2 | routekit.io (29%) | `dropped` |
+
+</Reply>
+</Chat>
+
+In the domain table, `Citations` counts a domain once per answer, even if an answer links the same page twice. `Distinct URLs` is how many different pages from that domain were cited, which tells you whether a rival wins with one strong page or many. The `Flag` column marks your domains and the competitors configured for the cluster.
+
+In the engine table, the status uses the same four labels as the prompt, per engine. Here Gemini cited you in 2 answers earlier in the window but not in the latest scan, so it reads `dropped`. The tool also returns your last 10 runs for each engine as cite or no-cite dots, with run ids. To read the full answer text behind a run, open it in Optic.
+
+For a wider view of rivals across the whole cluster, see [Find who is cited instead of you](/find-who-is-cited-instead-of-you-using-mcp).
+
+## Check which of your pages target it
+
+The prompt page shows what engines cite. It does not show which of your pages you meant to win it. `get_prompt_content` returns the prompt-to-page mappings for a cluster. It takes a `cluster_id`, not a slug, so Claude first looks the id up with `list_geo_clusters`.
+
+<Chat>
+<Ask>Which of my pages are mapped to "best API gateway for startups"?</Ask>
+<Reply tools={['list_geo_clusters', 'get_prompt_content']}>
+
+2 pages are mapped to that prompt in API Gateway:
+
+| Page | Status | Match | Confidence | Confirmed |
+| --- | --- | --- | --- | --- |
+| `https://acme.dev/blog/choosing-an-api-gateway` | mapped | manual | high | yes |
+| `https://acme.dev/guides/api-gateway-for-startups` | mapped | manual | high | no |
+
+The cluster has 14 mappings in total. I filtered to this prompt.
+
+</Reply>
+</Chat>
+
+The tool returns every mapping in the cluster (`mappings` and a `total`), so Claude filters to your prompt. Each row has the page URL, `status`, `match_type`, `confidence`, `match_score` and `confirmed`, plus Search Console impressions, clicks and position when they are available.
+
+Use this to choose between two actions. If a mapped page exists, refresh it using the suggested fix, which is the usual route for `weak` and `dropped` prompts. If no page is mapped, the prompt is a content gap and you need a new page.
+
+## Pick one change to ship
+
+Take the suggested fix and your mapped pages together. For this prompt, the move is to restructure `acme.dev/guides/api-gateway-for-startups` so it answers "best API gateway for startups" in its first paragraph, then compare it with the pages gatewayhq.com has cited. Scan again later and ask Claude to open the prompt with the same arguments. The position and the cited rate show whether the change worked.
+
+<Related slugs={['find-weak-prompts-in-a-cluster-using-mcp', 'find-who-is-cited-instead-of-you-using-mcp']} />

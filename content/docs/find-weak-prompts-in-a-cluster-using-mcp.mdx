@@ -1,0 +1,134 @@
+---
+title: "How to find weak prompts in a cluster using Optic MCP"
+description: Ask Claude for a per-prompt breakdown of a cluster and pick the prompts that are slipping or one step from #1.
+category: prompts
+order: 1
+time: "6 min"
+tools:
+  - get_cluster_prompt_breakdown
+---
+
+A cluster average hides the prompts that need work. A cluster can look healthy while one prompt has dropped two places and another has never cited you at all. The per-prompt breakdown shows each prompt on its own, so you know where to spend your next hour.
+
+This tutorial uses `get_cluster_prompt_breakdown` to rank the prompts in one cluster by how weak they are, then narrows to the ones that are cheapest to win.
+
+Before you start, confirm the following:
+
+- Claude is connected to Optic, see [Connect Claude to Optic Over MCP](/connect-claude-to-optic-mcp).
+- You know the cluster slug you want to inspect. Ask Claude to list your clusters if you do not.
+- The cluster has been evaluated at least once in the period you ask about. With no runs in the period, the tool returns an empty list and a note to increase `days`.
+- Rank movement needs at least two runs that ranked the prompt. With one run, the rank change is empty.
+
+## Pull the breakdown for one cluster
+
+Name the cluster and a time window. `days` defaults to 30 and accepts 1 to 365.
+
+<TryAsking items={['Show the prompt breakdown for the api-gateway cluster over the last 30 days.']} />
+
+<Chat>
+<Ask>Show the prompt breakdown for the api-gateway cluster over the last 30 days.</Ask>
+<Reply tools={['get_cluster_prompt_breakdown']}>
+
+The API Gateway cluster has 6 prompts across 2 runs in the last 30 days.
+
+| Prompt | Citation rate | Cited / total | Rank now | Rank before | Change |
+| --- | --- | --- | --- | --- | --- |
+| best API gateway for startups | 83% | 10 / 12 | 1 | 2 | +1 |
+| api gateway vs service mesh | 67% | 8 / 12 | 2 | 2 | 0 |
+| how to rate limit an API | 50% | 6 / 12 | 2 | 1 | -1 |
+| open source API gateway options | 33% | 4 / 12 | 2 | 4 | +2 |
+| api gateway for microservices | 25% | 3 / 12 | 4 | 2 | -2 |
+| managed API gateway pricing | 0% | 0 / 12 | none | none | none |
+
+</Reply>
+</Chat>
+
+The tool returns prompts with the highest citation rate first, so the weakest are at the bottom. Each row means:
+
+- **Citation rate** is the share of answers for that prompt that cite one of your domains. **Cited / total** is the raw count behind it.
+- **Rank now** is the position your domain held in the most recent run that ranked it. **Rank before** is the run before that.
+- **Change** is previous rank minus current rank. A positive number means you moved up (improved). A negative number means you moved down (declined). Zero means stable, and empty means there were not two ranked runs to compare.
+
+For how citation rate differs from share of voice at cluster level, see [Read the GEO dashboard: citation rate vs share of voice](/read-the-geo-dashboard-citation-rate-vs-share-of-voice).
+
+## Ask for the worst prompts first
+
+Claude can reorder the same data. Ask for the sort you care about.
+
+<Chat>
+<Ask>Which prompts in api-gateway lost rank, biggest drop first? Include prompts with a 0% citation rate separately.</Ask>
+<Reply tools={['get_cluster_prompt_breakdown']}>
+
+**Declined**
+
+| Prompt | Rank before | Rank now | Change |
+| --- | --- | --- | --- |
+| api gateway for microservices | 2 | 4 | -2 |
+| how to rate limit an API | 1 | 2 | -1 |
+
+**Never cited (0%)**
+
+- managed API gateway pricing (0 / 12)
+
+The tool's own notes for this cluster: 1 of 6 prompts has a 0% citation rate, and 2 prompts dropped in rank recently.
+
+</Reply>
+</Chat>
+
+The response also includes short `insights` generated from the data: how many prompts have a 0% citation rate, which ones dropped, and which improved. Treat them as a starting list, not a verdict.
+
+Declined prompts are the urgent ones because you held a position and lost it. Zero-citation prompts are the biggest gaps, but they usually take new content rather than a refresh.
+
+## See who took your place
+
+Each prompt carries a share of voice list: the top domains cited for it, with a mention count and percentage, flagged as you or a competitor. Ask about the prompt that fell furthest.
+
+<Chat>
+<Ask>For "api gateway for microservices", who is cited and what is my share?</Ask>
+<Reply tools={['get_cluster_prompt_breakdown']}>
+
+Share of voice for "api gateway for microservices" (21 mentions):
+
+| Domain | Mentions | Share | Who |
+| --- | --- | --- | --- |
+| gatewayhq.com | 8 | 38% | Competitor |
+| routekit.io | 5 | 24% | Competitor |
+| acme.dev | 4 | 19% | You |
+| apiforge.dev | 3 | 14% | Competitor |
+| meshly.io | 1 | 5% | Competitor |
+
+gatewayhq.com leads by a wide margin. You are third.
+
+</Reply>
+</Chat>
+
+Share of voice counts every cited domain, so it can look low even when your citation rate is decent. Here you appear in 3 of 12 answers (25%) but hold 19% of all mentions, because competitors are cited alongside you. The list shows at most the top 10 domains per prompt.
+
+## Pick the prompts one step from #1
+
+Rank 2 is the cheapest place to win. You already have content the engines trust, and a small improvement can take the top spot.
+
+<Chat>
+<Ask>Which api-gateway prompts am I ranked #2 on? Tell me which one to work on first.</Ask>
+<Reply tools={['get_cluster_prompt_breakdown']}>
+
+You hold rank 2 on three prompts:
+
+| Prompt | Citation rate | Change |
+| --- | --- | --- |
+| api gateway vs service mesh | 67% | 0 |
+| how to rate limit an API | 50% | -1 |
+| open source API gateway options | 33% | +2 |
+
+Start with "how to rate limit an API". You were #1 last run, so you are likely one update away from getting it back.
+
+</Reply>
+</Chat>
+
+<Callout type="info" title="Rank is a position, not a guarantee">
+Rank comes from the best position recorded for the prompt in each run. A prompt can show a rank and a low citation rate at the same time, so read both columns together.
+</Callout>
+
+Choose one prompt from the declined or one-step-from-#1 lists and open it in detail with [How to analyze a GEO prompt using Optic MCP](/analyze-a-geo-prompt-using-mcp). It shows the exact answers and sources behind the number so you know what to change.
+
+<Related slugs={['analyze-a-geo-prompt-using-mcp', 'read-the-geo-dashboard-citation-rate-vs-share-of-voice']} />
